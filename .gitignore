@@ -1,0 +1,9 @@
+target/
+test-output/
+Screenshots/
+*.class
+.settings/
+.classpath
+.project
+.idea/
+.vscode/
