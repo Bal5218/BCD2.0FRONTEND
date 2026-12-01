@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+
+<suite name="Company Management Suite" parallel="false">
+
+    <test name="Division and Project CRUD">
+
+        <classes>
+            <class name="BCD2_OCAMTest">
+
+                <methods>
+                    <!-- Division CRUD -->
+                    <include name="ManagedivisionAddTest"/>
+                    <include name="ManagedivisionUpdateTest"/>
+                    <include name="ManagedivisionDeleteTest"/>
+
+                    <!-- Project CRUD -->
+                    <include name="ProjectsAddTest"/>
+                    <include name="ProjectsEditTest"/>
+                    <include name="ProjectsDeleteTest"/>
+
+                </methods>
+
+            </class>
+        </classes>
+
+    </test>
+
+</suite>
