@@ -51,8 +51,8 @@ public class CompanyManagementPage extends BasePage {
 	
 	
 	
-	@FindBy(xpath = "//button[@class='settings-home__card' and @title='Divisions']")
-	private WebElement DivisionDetailsbtn;
+	@FindBy(xpath = "//button[contains(@class,'settings-home__card') and .//span[normalize-space()='Divisions']]")
+	private WebElement DivisionDetailsBtn;
 	
 	@FindBy(xpath = "//button[(contains(@class,'table-card-add') or contains(@class,'empty-state__action')) and (normalize-space(.)='Add' or contains(normalize-space(.),'Add new'))]")
 	private WebElement AddNewBtn;
@@ -72,8 +72,8 @@ public class CompanyManagementPage extends BasePage {
 	@FindBy(xpath = "//*[normalize-space()='Division has been updated.']")
 	private WebElement divisionUpdatedMessage;
 //Branch
-	@FindBy(xpath = "//a[(@routerlinkactive='cam-sidebar__item--active' or @routerlinkactive='settings-menu__link--active') and contains(.,'Branches')]")
-	private WebElement BranchLink;
+	@FindBy(xpath = "//button[contains(@class,'settings-home__card') and .//span[normalize-space()='Branches']]")
+	private WebElement BranchDeatilsBtn;
 	
 //	@FindBy(xpath = "//label[contains(normalize-space(),'Division')]/following-sibling::app-searchable-combobox")
 //	private WebElement BranchDivionTextbox;
@@ -606,13 +606,15 @@ System.out.println(
 
 	   webdriverutility.click(AccountManagementbtn);
 	   
-	    webdriverutility.click(DivisionDetailsbtn);
+	    webdriverutility.click(AccountManagementbtn);
 
-	    wait.until(
-	            ExpectedConditions.visibilityOfElementLocated(
-	                    By.cssSelector("div.table-card")
-	            )
-	    );
+webdriverutility.click(DivisionDetailsBtn);
+
+wait.until(
+    ExpectedConditions.visibilityOfElementLocated(
+        By.cssSelector("div.table-card")
+    )
+);
 	}
 	private WebElement findDivisionRow(String divisionName) {
 
@@ -638,7 +640,7 @@ System.out.println(
 
 	    webdriverutility.click(AccountManagementbtn);
 	   
-	    webdriverutility.click(BranchLink);
+	    webdriverutility.click(BranchDeatilsBtn);
 
 	    wait.until(
 	            ExpectedConditions.visibilityOfElementLocated(

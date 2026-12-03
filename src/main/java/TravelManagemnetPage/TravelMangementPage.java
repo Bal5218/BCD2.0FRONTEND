@@ -1,7 +1,11 @@
 package TravelManagemnetPage;
 
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
 import java.util.List;
+import java.util.Locale;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
@@ -11,6 +15,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import base.BasePage;
+import listeners.TestListener;
 import modeles.CompanyManagementData;
 import utilities.WebdriverUtility;
 
@@ -27,8 +32,10 @@ public class TravelMangementPage extends BasePage{
 
 		wait = new WebDriverWait(driver, Duration.ofSeconds(30));
 	}
-
-	@FindBy(xpath = "//button[@class='settings-home__card' and @title='Travelers']")
+	@FindBy(xpath = "//a[@role='button' or contains(@class,'sidebar-nav__item')]//span[normalize-space()='Account management']")
+	private WebElement AccountManagementbtn;
+	
+	@FindBy(xpath = "//button[contains(@class,'settings-home__card') and .//span[normalize-space()='Travelers']]")
 	private WebElement Travelermanagementbtn;
 
 	@FindBy(xpath = "//button[@class='btn-danger' and contains(.,' Add new traveler ')]")
@@ -41,7 +48,7 @@ public class TravelMangementPage extends BasePage{
 	@FindBy(xpath = "//mat-select[@formcontrolname='title']")
 	private WebElement  TitleDropdown ;
 	
-	@FindBy(xpath = "//mat-select[@formcontrolname='title']")
+	@FindBy(xpath = "//input[@formcontrolname='firstName']")
 	private WebElement  FirstNameTextbox ;
 	
 	@FindBy(xpath = "//input[@formcontrolname='lastName']")
@@ -90,7 +97,7 @@ public class TravelMangementPage extends BasePage{
 	@FindBy(xpath = "//button[normalize-space()='Cancel']")
 	private WebElement CancelBtn;
 
-	@FindBy(xpath = "//button[normalize-space()='Save & Continue']")
+	@FindBy(xpath = "//button[@type='button' and contains(@class,'btn-danger') and normalize-space()='Save']")
 	private WebElement SaveContinueBtn;
 	
 	
@@ -179,10 +186,11 @@ public class TravelMangementPage extends BasePage{
 		        cookieButtons.get(0).click();
 		    }
 
-		   
+		    webdriverutility.click(AccountManagementbtn);
 		wait.until(ExpectedConditions.elementToBeClickable(Travelermanagementbtn));
 		
 		webdriverutility.click(Travelermanagementbtn);
+		
 		
 		webdriverutility.click(Addnewtravelerbtn);
 		
@@ -190,11 +198,14 @@ public class TravelMangementPage extends BasePage{
 	}
 	public void PersonelInformationDetails(CompanyManagementData data) {
 		Travelermangement();
+		
 		 TitleDropdown.click();
 		    driver.findElement(By.xpath("//mat-option//span[normalize-space()='" 
 		            + data.getTitle() + "']")).click();
-
+		    FirstNameTextbox.click();
+		    FirstNameTextbox.clear();
 		    FirstNameTextbox.sendKeys(data.getFirstName());
+		    System.out.println(data.getFirstName());
 		    LastNameTextbox.sendKeys(data.getLastName());
 
 		    for (WebElement radio : GenderRadioButtons) {
@@ -207,7 +218,7 @@ public class TravelMangementPage extends BasePage{
 		    EmployeeCode.sendKeys(data.getEmployeeCode());
 		    AlternateTravelerCode.sendKeys(data.getAlternateTravelerCode());
 		    Username.sendKeys(data.getUsername());
-		    selectRights(data.getRights());
+		   // selectRights(data.getRights());
 
 		    selectUserType(data.getUserType());
 		    System.out.println(data.getLoginRole());
@@ -215,7 +226,7 @@ public class TravelMangementPage extends BasePage{
 		    selectTravelerType(data.getTravelerType());
 
 		    selectBranch(data.getAssociate_Branch());
-		    
+		  //  selectBranch(TestListener.getRuntimeBranchName());
 		    EmailAddress.sendKeys(data.getEmail());
 		    MobileNumber.sendKeys(data.getPhoneNumber());
 		    
@@ -273,13 +284,19 @@ public class TravelMangementPage extends BasePage{
 	    }
 	}
 	public void selectBranch(String branch) {
+		//  String branchName = TestListener.getRuntimeDivisionName().trim();
+		 BranchDropdown.click();
 
-	    BranchDropdown.click();
+		    BranchDropdown.sendKeys(branch.trim());
 
-	    driver.findElement(By.xpath(
-	        "//div[contains(@class,'cam-combobox__option') and normalize-space()='" 
-	        + branch + "']"
-	    )).click();
+		    String xpath = "//div[contains(@class,'cam-combobox__option') and normalize-space()='"
+		            + branch.trim() + "']";
+
+		    WebElement option = wait.until(
+		        ExpectedConditions.elementToBeClickable(By.xpath(xpath))
+		    );
+
+		    option.click();
 	}
 	
 	public void clickButton(CompanyManagementData data) {
@@ -308,12 +325,55 @@ public class TravelMangementPage extends BasePage{
 	}
 	public void selectDOB(String dob) {
 
+	    DateTimeFormatter formatter =
+	            DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH);
+
+	    LocalDate date = LocalDate.parse(dob, formatter);
+
+	    int day = date.getDayOfMonth();
+	    int year = date.getYear();
+
+	    String month = date.getMonth()
+	            .getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+
 	    DOB.click();
 
-	    String day = dob.split("-")[0];
-
+	    // Open year selection
 	    driver.findElement(By.xpath(
-	        "//app-advance-calendar//button[contains(@class,'day-button') and normalize-space()='" + Integer.parseInt(day) + "']"
+	        "//app-advance-calendar//button[contains(@class,'year-link')]"
+	    )).click();
+
+	    // Navigate to required year range
+	    while (driver.findElements(By.xpath(
+	        "//app-advance-calendar//button[contains(@class,'year-button') and normalize-space()='"
+	        + year + "']"
+	    )).isEmpty()) {
+
+	        driver.findElement(By.xpath(
+	            "//app-advance-calendar//button[@aria-label='Previous years']"
+	        )).click();
+	    }
+
+	    // Select year
+	    driver.findElement(By.xpath(
+	        "//app-advance-calendar//button[contains(@class,'year-button') and normalize-space()='"
+	        + year + "']"
+	    )).click();
+
+	    // Select month
+	    while (!driver.findElement(By.xpath(
+	        "//app-advance-calendar//button[contains(@class,'month-link')]"
+	    )).getText().trim().equals(month)) {
+
+	        driver.findElement(By.xpath(
+	            "//app-advance-calendar//button[@aria-label='Previous month']"
+	        )).click();
+	    }
+
+	    // Select day
+	    driver.findElement(By.xpath(
+	        "//app-advance-calendar//button[contains(@class,'day-button') and normalize-space()='"
+	        + day + "']"
 	    )).click();
 	}
 }
