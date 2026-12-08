@@ -51,8 +51,8 @@ public class CompanyManagementPage extends BasePage {
 	
 	
 	
-	@FindBy(xpath = "//button[@class='settings-home__card' and @title='Divisions']")
-	private WebElement DivisionDetailsbtn;
+	@FindBy(xpath = "//button[contains(@class,'settings-home__card') and .//span[normalize-space()='Divisions']]")
+	private WebElement DivisionDetailsBtn;
 	
 	@FindBy(xpath = "//button[@type='button' and contains(@class,'btn-danger') and normalize-space()='Add new']")
 	private WebElement AddNewBtn;
@@ -660,13 +660,15 @@ System.out.println(
 
 	   webdriverutility.click(AccountManagementbtn);
 	   
-	    webdriverutility.click(DivisionDetailsbtn);
+	    webdriverutility.click(AccountManagementbtn);
 
-	    wait.until(
-	            ExpectedConditions.visibilityOfElementLocated(
-	                    By.cssSelector("div.table-card")
-	            )
-	    );
+webdriverutility.click(DivisionDetailsBtn);
+
+wait.until(
+    ExpectedConditions.visibilityOfElementLocated(
+        By.cssSelector("div.table-card")
+    )
+);
 	}
 	private WebElement findDivisionRow(String divisionName) {
 
@@ -692,7 +694,7 @@ System.out.println(
 
 	    webdriverutility.click(AccountManagementbtn);
 	   
-	    webdriverutility.click(BranchLink);
+	    webdriverutility.click(BranchDeatilsBtn);
 
 	    wait.until(
 	            ExpectedConditions.visibilityOfElementLocated(
