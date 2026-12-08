@@ -39,7 +39,6 @@ public class TravelProfilingPage extends BasePage{
 	@FindBy(xpath = "//a[@role='button' or contains(@class,'sidebar-nav__item')]//span[normalize-space()='Account management']")
 	private WebElement AccountManagementbtn;
 
-
 	@FindBy(xpath = "//button[@class='settings-menu__group-btn settings-menu__group-btn--top']//span[contains(.,'Company management')]")
 	private WebElement CompanyManagementLink;
 	
@@ -53,11 +52,11 @@ public class TravelProfilingPage extends BasePage{
 	@FindBy(xpath = "//button[@class='cam-sidebar__group-header'and contains(.,' Traveler profiling ')]")
 	private WebElement TravelprofilingButton;
 
-	@FindBy(xpath = "//a[@routerlinkactive='settings-menu__link--active' and contains(.,'Department')]")
+	@FindBy(xpath = "//button[@class='settings-home__card' and @title='Departments']")
 	private WebElement DepartmentLink;
 
 	
-	@FindBy(xpath = "//button[@class='table-card-add' and contains(.,' Add new ') or @class='empty-state__action' and contains(.,'Add')]")
+	@FindBy(xpath = "//button[@type='button' and contains(@class,'btn-danger') and normalize-space()='Add new']")
 	private WebElement AddNewBtn;
 	
 	@FindBy(xpath = "//app-searchable-combobox//input[contains(@class,'cam-combobox__input') and @placeholder='Select']")
@@ -89,12 +88,13 @@ public class TravelProfilingPage extends BasePage{
 	@FindBy(xpath = "//mat-select[@formcontrolname='headUserId'] ")
 	private WebElement HeadOfDepartmentDropdown;
 	
-	@FindBy(xpath = "//div[contains(@class,'cam-actions')]//button[normalize-space()='Save']")
-	private WebElement savebtn;
+//	@FindBy(xpath = "//div[contains(@class,'cam-actions')]//button[normalize-space()='Save']")
+//	private WebElement savebtn;
 
-	
+	@FindBy(xpath = "//form//div[contains(@class,'cam-actions--sticky')]//button[@type='submit' and normalize-space()='Save']")
+	private WebElement savebtn;
 	//Designation 
-	@FindBy(xpath = "//a[@routerlinkactive='settings-menu__link--active' and contains(.,'Designation')]")
+	@FindBy(xpath = "//button[@class='settings-home__card' and @title='Designations']")
 	private WebElement DesignationLink;
 	
 	@FindBy(xpath = "//input[@placeholder='Enter designation']")
@@ -106,7 +106,7 @@ public class TravelProfilingPage extends BasePage{
 	private WebElement AssociateWithBranchDropdown;
 	
 	//EmployeeGrade
-	@FindBy(xpath = "//a[@routerlinkactive='settings-menu__link--active' and contains(.,'Employee grade')]")
+	@FindBy(xpath = "//button[@class='settings-home__card' and @title='Employee grades']")
 	private WebElement EmployeeGradeLink;
 	
 	@FindBy(xpath = "//input[@formcontrolname='code'] ")
@@ -183,10 +183,10 @@ public class TravelProfilingPage extends BasePage{
 //	    webdriverutility.click(CompanyManagementLink);
 
 	    // Traveler Profiling
-	    wait.until(
-	            ExpectedConditions.elementToBeClickable(CompanyMasterBtn)
-	    );
-	    webdriverutility.click(CompanyMasterBtn);
+//	    wait.until(
+//	            ExpectedConditions.elementToBeClickable(CompanyMasterBtn)
+//	    );
+//	    webdriverutility.click(CompanyMasterBtn);
 
 	    // Wait for Traveler Profiling menu
 	  
@@ -211,51 +211,148 @@ public class TravelProfilingPage extends BasePage{
 	    }
 	}
 
-	public void addDepartment(CompanyManagementData data) {
-		openTravelProfilingDetails();
-		  wait.until(
-		            ExpectedConditions.visibilityOf(DepartmentLink)
-		    );
-webdriverutility.click(DepartmentLink);
-	    wait.until(ExpectedConditions.elementToBeClickable(AddNewBtn)).click();
 
-	    // Select Branch
-	    wait.until(ExpectedConditions.elementToBeClickable(BranchDropdown)).click();
 
-	    By branchOption = By.xpath(
-	        "//div[contains(@class,'cam-combobox__option') and normalize-space()='"
-	        + data.getAssociate_Branch() + "']"
-	    );
 
-	    wait.until(ExpectedConditions.elementToBeClickable(branchOption)).click();
+public void addDepartment(CompanyManagementData data) {
 
-	    // Department Name
-	    wait.until(ExpectedConditions.visibilityOf(nameTextBox))
-	        .sendKeys(data.getDepartmentName());
+    // Navigate to Department
+    webdriverutility.click(AccountManagementbtn);
 
-	    // Travel Budget
-	    TravelBudget.sendKeys(data.getTravelBudget());
+    wait.until(
+            ExpectedConditions.visibilityOf(DepartmentLink)
+    );
 
-	    // Number of Staff
-	    DepartmentNumberOfStaffTextBox.sendKeys(data.getNumerOfStaff());
+    webdriverutility.click(DepartmentLink);
 
-	    // Number of Travellers
-	    NumberOfTravellerTextBox.sendKeys(data.getNumberofTravellers());
+    wait.until(
+            ExpectedConditions.elementToBeClickable(AddNewBtn)
+    ).click();
 
-	    // Head of Department
-	    wait.until(ExpectedConditions.elementToBeClickable(HeadOfDepartmentDropdown)).click();
+    // Select Runtime Branch
+    String branchName = TestListener.getRuntimeBranchName();
 
-	    By headOption = By.xpath(
-	        "//mat-option//span[translate(normalize-space(), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz')='"
-	        + data.getDepartmentHead().toLowerCase() + "']"
-	    );
+    if (branchName == null || branchName.trim().isEmpty()) {
+        throw new RuntimeException(
+                "Runtime Branch Name is not available in TestListener!"
+        );
+    }
 
-	    wait.until(ExpectedConditions.elementToBeClickable(headOption)).click();
-	    // Save
-	    wait.until(ExpectedConditions.elementToBeClickable(savebtn)).click();
-	}
+    branchName = branchName.trim();
+
+    wait.until(
+            ExpectedConditions.visibilityOf(BranchDropdown)
+    );
+
+    // Scroll Branch dropdown into view
+    ((JavascriptExecutor) driver).executeScript(
+            "arguments[0].scrollIntoView({block:'center'});",
+            BranchDropdown
+    );
+
+    wait.until(
+            ExpectedConditions.elementToBeClickable(BranchDropdown)
+    ).click();
+
+    BranchDropdown.sendKeys(branchName);
+
+    // Find exact Branch option
+    By branchOption = By.xpath(
+            "//app-searchable-combobox[@inputid='departmentBranch']"
+            + "//div[contains(@class,'cam-combobox__option')"
+            + " and normalize-space(.)='" + branchName + "']"
+    );
+
+    wait.until(
+            ExpectedConditions.elementToBeClickable(branchOption)
+    ).click();
+
+    System.out.println(
+            "Runtime Branch selected in Department: " + branchName
+    );
+
+    // Department Name
+    wait.until(
+            ExpectedConditions.visibilityOf(nameTextBox)
+    ).sendKeys(data.getDepartmentName());
+
+    // Travel Budget
+    wait.until(
+            ExpectedConditions.visibilityOf(TravelBudget)
+    ).sendKeys(data.getTravelBudget());
+
+    // Number of Staff
+    wait.until(
+            ExpectedConditions.visibilityOf(DepartmentNumberOfStaffTextBox)
+    ).sendKeys(data.getNumerOfStaff());
+
+    // Number of Travellers
+    wait.until(
+            ExpectedConditions.visibilityOf(NumberOfTravellerTextBox)
+    ).sendKeys(data.getNumberofTravellers());
+
+    // Head of Department
+    String departmentHead = data.getDepartmentHead().trim();
+
+    ((JavascriptExecutor) driver).executeScript(
+            "arguments[0].scrollIntoView({block:'center'});",
+            HeadOfDepartmentDropdown
+    );
+
+    wait.until(
+            ExpectedConditions.elementToBeClickable(
+                    HeadOfDepartmentDropdown
+            )
+    ).click();
+
+    // Exact XPath according to inspected Angular Material HTML
+    By headOption = By.xpath(
+            "//mat-option[@role='option']"
+            + "[.//span[contains(@class,'mat-mdc-list-item__primary-text')"
+            + " and normalize-space()='" + departmentHead + "']]"
+    );
+
+    // Wait for Head of Department option
+    WebElement headElement = wait.until(
+            ExpectedConditions.elementToBeClickable(headOption)
+    );
+
+    headElement.click();
+
+    System.out.println(
+            "Department Head selected: " + departmentHead
+    );
+
+    // Save
+    ((JavascriptExecutor) driver).executeScript(
+            "arguments[0].scrollIntoView({block:'center'});",
+            savebtn
+    );
+
+    wait.until(
+            ExpectedConditions.elementToBeClickable(savebtn)
+    ).click();
+
+    // Store runtime Department Name for Edit/Delete tests
+    TestListener.setRuntimeDepartmentName(
+            data.getDepartmentName()
+    );
+
+    System.out.println(
+            "Runtime Department Name Stored: "
+            + data.getDepartmentName()
+    );
+}
+
+
 	public void EditDepartment(String oldDepartmentName, CompanyManagementData data) {
-		openTravelProfilingDetails();
+	    webdriverutility.click(AccountManagementbtn);
+
+	    wait.until(
+	            ExpectedConditions.visibilityOf(DepartmentLink)
+	    );
+
+	    webdriverutility.click(DepartmentLink);
 		  wait.until(
 		            ExpectedConditions.visibilityOf(DepartmentLink)
 		    );
@@ -398,7 +495,13 @@ webdriverutility.click(DepartmentLink);
 
 public void deleteDepartment(CompanyManagementData data) {
 
-    openTravelProfilingDetails();
+    webdriverutility.click(AccountManagementbtn);
+
+    wait.until(
+            ExpectedConditions.visibilityOf(DepartmentLink)
+    );
+
+    webdriverutility.click(DepartmentLink);
 
     // Open Department listing
     wait.until(
@@ -565,113 +668,135 @@ public void deleteDepartment(CompanyManagementData data) {
 	    System.out.println("Save button clicked successfully");
 	}
 	
-public void AddDesignation(CompanyManagementData data) {
+	public void AddDesignation(CompanyManagementData data) {
 
-    openTravelProfilingDetails();
+	    webdriverutility.click(AccountManagementbtn);
 
-    wait.until(
-        ExpectedConditions.elementToBeClickable(DesignationLink)
-    ).click();
+	    wait.until(
+	        ExpectedConditions.elementToBeClickable(DesignationLink)
+	    ).click();
 
-    wait.until(
-        ExpectedConditions.elementToBeClickable(AddNewBtn)
-    ).click();
+	    wait.until(
+	        ExpectedConditions.elementToBeClickable(AddNewBtn)
+	    ).click();
 
-    // Enter Designation
-    wait.until(
-        ExpectedConditions.visibilityOf(DesignationNameTxtbox)
-    );
+	    // Enter Designation Name
+	    wait.until(
+	        ExpectedConditions.visibilityOf(DesignationNameTxtbox)
+	    );
 
-    String designationName = data.getDesignation().trim();
+	    String designationName = data.getDesignation().trim();
 
-    DesignationNameTxtbox.sendKeys(designationName);
+	    DesignationNameTxtbox.sendKeys(designationName);
 
-    // Select Associate with Branch
-    String[] branches = data.getAssociate_Branch().split(",");
+	    // Select Runtime Created Branch
+	    String branchName = TestListener.getRuntimeBranchName();
 
-    wait.until(
-        ExpectedConditions.elementToBeClickable(
-            AssociateWithBranchDropdown
-        )
-    ).click();
+	    if (branchName == null || branchName.trim().isEmpty()) {
 
-    for (String branch : branches) {
+	        throw new RuntimeException(
+	            "Runtime Branch Name is not available in TestListener!"
+	        );
+	    }
 
-        String branchName = branch.trim();
+	    branchName = branchName.trim();
 
-        By branchOption = By.xpath(
-            "//label[normalize-space()='" + branchName + "']"
-        );
+	    System.out.println("Runtime Branch Name: " + branchName);
 
-        WebElement option = wait.until(
-            ExpectedConditions.elementToBeClickable(branchOption)
-        );
+	    // Open Associate with Branch dropdown
+	    wait.until(
+	        ExpectedConditions.elementToBeClickable(
+	            AssociateWithBranchDropdown
+	        )
+	    ).click();
 
-        option.click();
+	    // Locate exact runtime-created branch
+	    By branchOption = By.xpath(
+	        "//label[contains(@class,'cam-combobox__option') "
+	        + "and normalize-space(.)='" + branchName + "']"
+	    );
 
-        System.out.println("Selected Branch: " + branchName);
-    }
+	    // Wait and select branch
+	    WebElement branch = wait.until(
+	        ExpectedConditions.elementToBeClickable(branchOption)
+	    );
 
-    // Close dropdown by clicking outside
-    DesignationNameTxtbox.click();
+	    branch.click();
 
-    By branchOptions = By.xpath(
-        "//label[contains(@class,'cam-combobox__option')]"
-    );
+	    System.out.println(
+	        "Selected Runtime Created Branch: " + branchName
+	    );
+	 // Close dropdown
+	    DesignationNameTxtbox.click();
 
-    wait.until(
-        ExpectedConditions.invisibilityOfElementLocated(
-            branchOptions
-        )
-    );
+	    // Capture existing alert before saving
+	    By messageLocator = By.xpath("//app-alert-banner//p");
 
-    // Save
-    clickSaveButton();
+	    String oldMessage = "";
 
-    // Capture success message
-    By messageLocator = By.xpath(
-        "//*[not(*) and ("
-        + "contains(translate(normalize-space(.),"
-        + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-        + "'abcdefghijklmnopqrstuvwxyz'),'created')"
-        + " or "
-        + "contains(translate(normalize-space(.),"
-        + "'ABCDEFGHIJKLMNOPQRSTUVWXYZ',"
-        + "'abcdefghijklmnopqrstuvwxyz'),'added')"
-        + ")]"
-    );
+	    try {
+	        oldMessage = driver.findElement(messageLocator).getText().trim();
 
-    WebElement message = wait.until(
-        ExpectedConditions.visibilityOfElementLocated(
-            messageLocator
-        )
-    );
+	        System.out.println("Previous Alert Message: " + oldMessage);
 
-    String actualMessage = message.getText().trim();
+	    } catch (Exception e) {
+	        System.out.println("No previous alert message found.");
+	    }
 
-    System.out.println(
-        "Designation Add Message: " + actualMessage
-    );
+	    // Save
+	    clickSaveButton();
 
-    ReportUtil.logInfo(
-        "<b>Designation Added Message:</b> " + actualMessage
-    );
+	    // Wait for previous alert message to disappear
+	    if (!oldMessage.isEmpty()) {
 
-    ReportUtil.attachFullPageScreenshot(
-        driver,
-        "Designation added message"
-    );
+	        wait.until(
+	            ExpectedConditions.invisibilityOfElementWithText(
+	                messageLocator, oldMessage
+	            )
+	        );
+	    }
 
-    Assert.assertTrue(
-        actualMessage.toLowerCase().contains("created")
-        || actualMessage.toLowerCase().contains("added"),
-        "Designation addition failed: " + actualMessage
-    );
-}
+	    // Wait for new Designation success message
+	    String expectedMessage = "Designation has been added.";
 
-	
+	    wait.until(
+	        ExpectedConditions.textToBePresentInElementLocated(
+	            messageLocator, expectedMessage
+	        )
+	    );
 
+	    WebElement message = wait.until(
+	        ExpectedConditions.visibilityOfElementLocated(messageLocator)
+	    );
 
+	    String actualMessage = message.getText().trim();
+
+	    System.out.println(
+	        "Designation Add Message: " + actualMessage
+	    );
+
+	    ReportUtil.logInfo(
+	        "<b>Designation Added Message:</b> " + actualMessage
+	    );
+
+	    // Validate Success Message
+	    Assert.assertEquals(
+	        actualMessage,
+	        expectedMessage,
+	        "Designation addition failed: " + actualMessage
+	    );
+
+	    // Screenshot after successful validation
+	    ReportUtil.attachFullPageScreenshot(
+	        driver,
+	        "Designation added message"
+	    );
+
+	    System.out.println(
+	        "Designation successfully added: " + designationName
+	    );
+	    TestListener.setRuntimeDesignationName(designationName);
+	}
 public void EditDesignation(CompanyManagementData data) {
 
     openTravelProfilingDetails();
@@ -936,154 +1061,170 @@ openTravelProfilingDetails();
 	    );
 	}
 
-public void AddEmployeeGrade(CompanyManagementData data) {
+	public void AddEmployeeGrade(CompanyManagementData data) {
 
-    openTravelProfilingDetails();
+	    openTravelProfilingDetails();
 
-    wait.until(
-        ExpectedConditions.elementToBeClickable(EmployeeGradeLink)
-    ).click();
+	    wait.until(
+	        ExpectedConditions.elementToBeClickable(EmployeeGradeLink)
+	    ).click();
 
-    wait.until(
-        ExpectedConditions.elementToBeClickable(AddNewBtn)
-    ).click();
+	    wait.until(
+	        ExpectedConditions.elementToBeClickable(AddNewBtn)
+	    ).click();
 
-    // Employee Grade Name
-    wait.until(
-        ExpectedConditions.visibilityOf(nameTextBox)
-    );
+	    // Employee Grade Name
 
-    String gradeName = data.getEmployeeGradeName().trim();
-    String gradeCode = data.getEmployeeGradeCode().trim();
-   
-    nameTextBox.sendKeys(gradeName);
+	    wait.until(
+	        ExpectedConditions.visibilityOf(nameTextBox)
+	    );
 
-    // Employee Grade Code
-    CodeTextBox.sendKeys(gradeCode);
+	    String gradeName = TestDataGenerator.generateEmployeeGradeName(
+	        data.getEmployeeGradeName()
+	    );
 
-    // Select Book For
-    String bookFor = data.getBookFor().trim();
-    System.out.println("Book For: " + bookFor);
-    By bookForOption = By.xpath(
-        "//label[contains(normalize-space(.),'" + bookFor + "')]"
-    );
+	    String gradeCode = TestDataGenerator.generateEmployeeGradeCode(
+	        data.getEmployeeGradeCode().trim()
+	    );
 
-    WebElement option = wait.until(
-        ExpectedConditions.elementToBeClickable(bookForOption)
-    );
+	    nameTextBox.sendKeys(gradeName);
 
-    option.click();
+	    // Employee Grade Code
 
-    System.out.println("Selected Book For: " + bookFor);
+	    CodeTextBox.sendKeys(gradeCode);
 
-    // Associate with Corporate Branch
-    String[] branches = data.getAssociate_Branch().split(",");
+	    // Select Book For
 
-    wait.until(
-        ExpectedConditions.elementToBeClickable(
-            AssociateWithCorporateBranchDropdown
-        )
-    ).click();
+	    String bookFor = data.getBookFor().trim();
 
-    for (String branch : branches) {
+	    System.out.println("Book For: " + bookFor);
 
-        String branchName = branch.trim();
+	    By bookForOption = By.xpath(
+	        "//label[contains(normalize-space(.),'" + bookFor + "')]"
+	    );
 
-        By branchOption = By.xpath(
-            "//label[normalize-space(.)='" + branchName + "']"
-        );
+	    WebElement option = wait.until(
+	        ExpectedConditions.elementToBeClickable(bookForOption)
+	    );
 
-        WebElement branchLabel = wait.until(
-            ExpectedConditions.elementToBeClickable(branchOption)
-        );
+	    option.click();
 
-        WebElement checkbox = branchLabel.findElement(
-            By.xpath(".//input[@type='checkbox']")
-        );
+	    System.out.println("Selected Book For: " + bookFor);
 
-        if (!checkbox.isSelected()) {
-            branchLabel.click();
-        }
+	    // Associate with Corporate Branch - Runtime Branch
 
-        System.out.println(
-            "Selected Corporate Branch: " + branchName
-        );
-    }
+	    String branchName = TestListener.getRuntimeBranchName();
 
-    // Close dropdown
- // Close dropdown by clicking outside
-    nameTextBox.click();
+	    if (branchName == null || branchName.trim().isEmpty()) {
+	        throw new RuntimeException(
+	            "Runtime Branch Name is not available in TestListener!"
+	        );
+	    }
 
-    By branchOptions = By.xpath(
-        "//label[contains(@class,'cam-combobox__option')]"
-    );
+	    branchName = branchName.trim();
 
-    wait.until(
-        ExpectedConditions.invisibilityOfElementLocated(
-            branchOptions
-        )
-    );
+	    System.out.println(
+	        "Runtime Branch for Employee Grade: " + branchName
+	    );
 
-    // Save
-    wait.until(
-        ExpectedConditions.elementToBeClickable(savebtn)
-    ).click();
+	    wait.until(
+	        ExpectedConditions.elementToBeClickable(
+	            AssociateWithCorporateBranchDropdown
+	        )
+	    ).click();
 
-    // Save
-    wait.until(
-        ExpectedConditions.elementToBeClickable(savebtn)
-    ).click();
+	    By branchOption = By.xpath(
+	        "//label[normalize-space(.)='" + branchName + "']"
+	    );
 
-    // Capture success message
-    By messageLocator = By.xpath(
-        "//app-alert-banner//p"
-    );
+	    WebElement branchLabel = wait.until(
+	        ExpectedConditions.elementToBeClickable(branchOption)
+	    );
 
-    WebElement message = wait.until(
-        ExpectedConditions.visibilityOfElementLocated(messageLocator)
-    );
+	    WebElement checkbox = branchLabel.findElement(
+	        By.xpath(".//input[@type='checkbox']")
+	    );
 
-    String actualMessage = message.getText().trim();
+	    if (!checkbox.isSelected()) {
+	        branchLabel.click();
+	    }
 
-    System.out.println(
-        "Employee Grade Add Message: " + actualMessage
-    );
+	    System.out.println(
+	        "Selected Corporate Branch: " + branchName
+	    );
 
-    ReportUtil.logInfo(
-        "<b>Employee Grade Added Message:</b> " + actualMessage
-    );
+	    // Close dropdown by clicking outside
 
-    ReportUtil.attachFullPageScreenshot(
-        driver,
-        "Employee Grade added message"
-    );
+	    nameTextBox.click();
 
-    Assert.assertTrue(
-        actualMessage.toLowerCase().contains("created")
-        || actualMessage.toLowerCase().contains("added"),
-        "Employee Grade addition failed: " + actualMessage
-    );
+	    By branchOptions = By.xpath(
+	        "//label[contains(@class,'cam-combobox__option')]"
+	    );
 
-    // Verify added row
-    By addedRowLocator = By.xpath(
-        "//tr[td[1][normalize-space()='" + gradeName
-        + "'] and td[2][normalize-space()='" + gradeCode + "']]"
-    );
+	    wait.until(
+	        ExpectedConditions.invisibilityOfElementLocated(
+	            branchOptions
+	        )
+	    );
 
-    WebElement addedRow = findElementAcrossPages(addedRowLocator);
+	    // Save
 
-    Assert.assertNotNull(
-        addedRow,
-        "Employee Grade was not added: " + gradeName
-    );
+	    wait.until(
+	        ExpectedConditions.elementToBeClickable(savebtn)
+	    ).click();
 
-    System.out.println(
-        "Employee Grade successfully added: " + gradeName
-    );
-   
-   
-    
-}
+	    // Capture success message
+
+	    By messageLocator = By.xpath(
+	        "//app-alert-banner//p"
+	    );
+
+	    WebElement message = wait.until(
+	        ExpectedConditions.visibilityOfElementLocated(
+	            messageLocator
+	        )
+	    );
+
+	    String actualMessage = message.getText().trim();
+
+	    System.out.println(
+	        "Employee Grade Add Message: " + actualMessage
+	    );
+
+	    ReportUtil.logInfo(
+	        "<b>Employee Grade Added Message:</b> " + actualMessage
+	    );
+
+	    ReportUtil.attachFullPageScreenshot(
+	        driver,
+	        "Employee Grade added message"
+	    );
+
+	    Assert.assertTrue(
+	        actualMessage.toLowerCase().contains("created")
+	        || actualMessage.toLowerCase().contains("added"),
+	        "Employee Grade addition failed: " + actualMessage
+	    );
+
+	    // Verify added row
+
+	    By addedRowLocator = By.xpath(
+	        "//tr[td[1][normalize-space()='" + gradeName
+	        + "'] and td[2][normalize-space()='" + gradeCode + "']]"
+	    );
+
+	    WebElement addedRow = findElementAcrossPages(addedRowLocator);
+
+	    Assert.assertNotNull(
+	        addedRow,
+	        "Employee Grade was not added: " + gradeName
+	    );
+
+	    System.out.println(
+	        "Employee Grade successfully added: " + gradeName
+	    );
+	    TestListener.setRuntimeEmployeeGradeName(gradeName);
+	}
 
 	public void EditEmployeeGrade(CompanyManagementData data) {
 		openTravelProfilingDetails();

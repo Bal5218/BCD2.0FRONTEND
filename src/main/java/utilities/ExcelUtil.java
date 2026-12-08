@@ -18,6 +18,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 
 import modeles.CompanyManagementData;
+import modeles.FlightBookingData;
 
 public final class ExcelUtil {
 	  private static Workbook workbook;
@@ -29,40 +30,44 @@ public final class ExcelUtil {
 	    }
 	   
 
-	    public static void openExcel(String excelPath, String sheetName) {
 
-	        try {
+public static void openExcel(String excelPath) {
 
-	            File file = new File(excelPath);
+    try {
 
-	            if (!file.exists()) {
-	                throw new RuntimeException(
-	                        "Excel file not found : " + excelPath);
-	            }
+        File file = new File(excelPath);
 
-	            FileInputStream fis = new FileInputStream(file);
+        if (!file.exists()) {
+            throw new RuntimeException(
+                    "Excel file not found : " + excelPath);
+        }
 
-	            workbook = WorkbookFactory.create(fis);
+        FileInputStream fis = new FileInputStream(file);
 
-	            sheet = workbook.getSheet(sheetName);
+        workbook = WorkbookFactory.create(fis);
 
-	            if (sheet == null) {
-	                throw new RuntimeException(
-	                        "Sheet not found : " + sheetName
-	                        + " in file : " + excelPath);
-	            }
+        System.out.println("Excel File : " + excelPath);
 
-	            System.out.println("Excel File : " + excelPath);
-	            System.out.println("Sheet : " + sheet.getSheetName());
+    } catch (Exception e) {
 
-	        } catch (Exception e) {
+        throw new RuntimeException(
+                "Unable to open Excel File : " + excelPath,
+                e);
+    }
+}
 
-	            throw new RuntimeException(
-	                    "Unable to open Excel File : " + excelPath,
-	                    e);
-	        }
-	    }
-	    
+public static void openSheet(String sheetName) {
+
+    sheet = workbook.getSheet(sheetName);
+
+    if (sheet == null) {
+        throw new RuntimeException(
+                "Sheet not found : " + sheetName);
+    }
+
+    System.out.println("Sheet : " + sheet.getSheetName());
+}
+
 	
 
 public static Object[][] getExcelData() {
@@ -154,13 +159,23 @@ public static Object[][] getCompanyManagementData() {
 
     return testData;
 }       
-	  
+public static Object[][] getFlightBookingData() {
+
+    Object[][] excelData = getExcelData();
+
+    Object[][] data = new Object[excelData.length][1];
+
+    for (int i = 0; i < excelData.length; i++) {
+
+        data[i][0] = getFlightBookingData(excelData[i]);
+    }
+
+    return data;
+}
 
 public static CompanyManagementData getCompanyManagementData(Object[] row) {
 
-    System.out.println("EmployeeGradeName row[33] = " + row[33]);
-    System.out.println("EmployeeGradeCode row[34] = " + row[34]);
-    System.out.println("BookFor row[35] = " + row[35]);
+    
 
     return new CompanyManagementData(
 
@@ -241,7 +256,13 @@ public static CompanyManagementData getCompanyManagementData(Object[] row) {
         row[73].toString() ,
         row[74].toString() ,
         row[75].toString() ,
-        row[76].toString() 
+        row[76].toString() ,
+        row[77].toString(),
+        row[78].toString(),
+        row[79].toString(),
+        row[80].toString(),
+        row[81].toString(),
+        row[82].toString()
         
 
         
@@ -249,7 +270,39 @@ public static CompanyManagementData getCompanyManagementData(Object[] row) {
     );
 
 }
+public static FlightBookingData getFlightBookingData(Object[] row) {
 
+    return new FlightBookingData(
+
+        row[0].toString(),   // TestCaseID
+        row[1].toString(),   // TestCaseDescripton
+        row[2].toString(),   // LoginRole
+        row[3].toString(),   // TripType
+        row[4].toString(),   // TravelClass
+        row[5].toString(),   // DirectFlight
+        row[6].toString(),   // FromCity
+        row[7].toString(),   // ToCity
+        row[8].toString(),   // DepartureDate
+        row[9].toString(),   // ReturnDate
+        row[10].toString(),  // BookAs
+        row[11].toString(),  // TripCategory
+        row[12].toString(),  // Employee
+        row[13].toString(),  // Adults
+        row[14].toString(),  // Children
+        row[15].toString(),  // Infants
+        row[16].toString(),  // Policy
+        row[17].toString(),  // Flight2From
+        row[18].toString(),  // Flight2To
+        row[19].toString(),  // Flight2DepartureDate
+        row[20].toString(),  // Flight3From
+        row[21].toString(),  // Flight3To
+        row[22].toString() ,  // Flight3DepartureDate
+        row[23].toString(),
+        row[24].toString()
+     
+
+    );
+}
 	  
 	  public static void closeExcel() {
 	        try {

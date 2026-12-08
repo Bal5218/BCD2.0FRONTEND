@@ -7,7 +7,7 @@ import java.util.List;
 import org.testng.annotations.DataProvider;
 
 import modeles.CompanyManagementData;
-
+import modeles.FlightBookingData;
 
 
 public class DataproviderUtil {
@@ -16,11 +16,9 @@ public class DataproviderUtil {
 
 	        String testCaseId = getTestCaseId(method.getName());
 
-	        ExcelUtil.openExcel(
-	            Ipathconstant.excelfile_path1,
-	            "CAM_DATA"
-	        );
+	        ExcelUtil.openExcel(Ipathconstant.excelfile_path1);
 
+	        ExcelUtil.openSheet("CAM_DATA");
 	        try {
 	            Object[][] excelData = ExcelUtil.getExcelData();
 	            List<Object[]> filteredData = new ArrayList<>();
@@ -52,6 +50,7 @@ public class DataproviderUtil {
 	    }
 
 
+
 private static String getTestCaseId(String methodName) {
 
     switch (methodName) {
@@ -65,91 +64,91 @@ private static String getTestCaseId(String methodName) {
         case "ManagedivisionDeleteTest":
             return "TC03";
 
-        case "CostCenterOverviewAddTest":
+        case "BranchAddTest":
             return "TC04";
 
-        case "CostCenterOverviewEditTest":
+        case "CostCenterOverviewAddTest":
             return "TC05";
 
-        case "CostCenterOverviewDeleteTest":
+        case "CostCenterOverviewEditTest":
             return "TC06";
 
-        case "ProjectsAddTest":
+        case "CostCenterOverviewDeleteTest":
             return "TC07";
 
-        case "ProjectsEditTest":
+        case "ProjectsAddTest":
             return "TC08";
 
-        case "ProjectsDeleteTest":
+        case "ProjectsEditTest":
             return "TC09";
 
-        case "CorporateCardAddTest":
+        case "ProjectsDeleteTest":
             return "TC10";
 
-        case "CorporateCardEditTest":
+        case "CorporateCardAddTest":
             return "TC11";
 
-        case "CorporateCardDeleteTest":
+        case "CorporateCardEditTest":
             return "TC12";
 
-        case "BusinessUnitOverviewAddTest":
+        case "CorporateCardDeleteTest":
             return "TC13";
 
-        case "BusinessUnitOverviewEditTest":
+        case "BusinessUnitOverviewAddTest":
             return "TC14";
 
-        case "BusinessUnitOverviewDeleteTest":
+        case "BusinessUnitOverviewEditTest":
             return "TC15";
 
-        case "DepartmentAddTest":
+        case "BusinessUnitOverviewDeleteTest":
             return "TC16";
 
-        case "DepartmentEditTest":
+        case "DepartmentAddTest":
             return "TC17";
 
-        case "DepartmentDeleteTest":
+        case "DepartmentEditTest":
             return "TC18";
 
-        case "DesignationAddTest":
+        case "DepartmentDeleteTest":
             return "TC19";
 
-        case "DesignationUpdateTest":
+        case "DesignationAddTest":
             return "TC20";
 
-        case "DesignationDeleteTest":
+        case "DesignationUpdateTest":
             return "TC21";
 
-        case "TravelCategoryAddTest":
+        case "DesignationDeleteTest":
             return "TC22";
 
-        case "TravelCategoryUpdateTest":
-            return "TC23";
+//        case "BranchAddTest":
+//            return "TC23";
 
-        case "TravelCategoryDeleteTest":
+        case "TravelCategoryUpdateTest":
             return "TC24";
 
-        case "TravelPreDefinedReasonsAddTest":
+        case "TravelCategoryDeleteTest":
             return "TC25";
 
-        case "TravelPreDefinedReasonsUpdateTest":
+        case "TravelPreDefinedReasonsAddTest":
             return "TC26";
 
-        case "TravelPreDefinedReasonsDeleteTest":
+        case "TravelPreDefinedReasonsUpdateTest":
             return "TC27";
 
-        case "ManageExportAddTest":
+        case "TravelPreDefinedReasonsDeleteTest":
             return "TC28";
 
-        case "ManageExportUpdateTest":
+        case "ManageExportAddTest":
             return "TC29";
 
-        case "ManageExportDeleteTest":
+        case "ManageExportUpdateTest":
             return "TC30";
-            
-        case "BranchAddTest":
+
+        case "ManageExportDeleteTest":
             return "TC31";
-            
-        case "PersonalInformationAddTest":
+
+        case "CreateTravelerTest":
             return "TC32";
 
         default:
@@ -159,4 +158,66 @@ private static String getTestCaseId(String methodName) {
     }
 }
 
+
+@DataProvider(name = "FlightBookingData")
+public static Object[][] FlightBookingData(Method method)
+        throws Throwable {
+
+    String testCaseId =
+            getFlightTestCaseId(method.getName());
+
+    ExcelUtil.openExcel(Ipathconstant.flightdata_path);
+
+    ExcelUtil.openSheet("FlightSearchData");
+
+    try {
+
+        Object[][] excelData = ExcelUtil.getExcelData();
+
+        List<Object[]> filteredData = new ArrayList<>();
+
+        for (Object[] row : excelData) {
+
+            if (row.length > 0 &&
+                    testCaseId.equalsIgnoreCase(
+                            String.valueOf(row[0]).trim())) {
+
+                FlightBookingData flightBookingData =
+                        ExcelUtil.getFlightBookingData(row);
+
+                filteredData.add(
+                        new Object[]{flightBookingData});
+            }
+        }
+
+        if (filteredData.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "No FlightBooking data found for: "
+                            + testCaseId);
+        }
+
+        return filteredData.toArray(new Object[0][]);
+
+    } finally {
+        ExcelUtil.closeExcel();
+    }
+}
+
+
+private static String getFlightTestCaseId(String methodName) {
+
+    switch (methodName) {
+
+        case "OneWayFlightTest":
+            return "TC01";
+
+        case "RoundTripFlightTest":
+            return "TC02";
+
+        default:
+            throw new IllegalArgumentException(
+                    "Flight Test method mapping did not get: "
+                    + methodName);
+    }
+}
 }

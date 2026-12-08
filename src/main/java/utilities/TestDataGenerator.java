@@ -27,12 +27,16 @@ public class TestDataGenerator {
 
 		    return code;
 		}
-	    public static String generateEmail(String email) {
+	 public static String generateEmail(String email) {
 
-	        String[] parts = email.split("@", 2);
+		    String[] parts = email.trim().split("@", 2);
 
-	        return parts[0] + getTwoDigitNumber() + "@" + parts[1];
-	    }
+		    if (parts.length != 2) {
+		        throw new IllegalArgumentException("Invalid email: " + email);
+		    }
+
+		    return parts[0] + getTwoDigitNumber() + "@" + parts[1];
+		}
 	    
 	    public static String generateTaxIdentificationNumberNumeric() {
 
@@ -77,7 +81,15 @@ public class TestDataGenerator {
 	         return excelName.trim()  + generateAlphabeticCode();
 	     }
 	    public static String generateEmployeeGradeCode(String excelName) {
-	         return excelName.trim()  + generateAlphabeticCode();
+	         return excelName.trim()  + getTwoDigitNumber();
+	     }
+	    public static String generateBranchName(String excelName) {
+
+	        return excelName.trim() + generateAlphabeticCode().substring(0, 2);
+	    }
+	    
+	    public static String generateBranchCode(String excelName) {
+	         return excelName.trim()  + getTwoDigitNumber();
 	     }
 	    
 	    public static String generateDesignationName(String excelName) {
@@ -88,6 +100,9 @@ public class TestDataGenerator {
 	     }
 	    public static String generateTravelCategoryCode(String excelName) {
 	         return excelName.trim()  +getTwoDigitNumber();
+	     }
+	    public static String generateUserName(String baseName) {
+	         return baseName + getTwoDigitNumber();
 	     }
 	    public static String generateReasonName(String excelName) {
 	         return excelName.trim()  +generateAlphabeticCode();

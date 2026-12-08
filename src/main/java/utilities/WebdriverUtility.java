@@ -1,7 +1,11 @@
 package utilities;
 
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.TimeoutException;
 
 import org.openqa.selenium.Alert;
@@ -640,5 +644,163 @@ public class WebdriverUtility {
 		public String getTitle() {
 			return driver.getTitle();
 		}
+
+
+public void selectDate(String date) {
+
+    DateTimeFormatter formatter =
+            DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.ENGLISH);
+
+    LocalDate targetDate = LocalDate.parse(date, formatter);
+
+    int year = targetDate.getYear();
+
+    String month = targetDate.format(
+            DateTimeFormatter.ofPattern("MMM", Locale.ENGLISH));
+
+    String day = String.valueOf(targetDate.getDayOfMonth());
+
+    // STEP 1: Open Month Grid
+
+    By yearHeaderLocator = By.xpath(
+        "//app-advance-calendar//button[contains(@class,'header-link')]"
+    );
+
+    wait.until(
+        ExpectedConditions.elementToBeClickable(yearHeaderLocator)
+    ).click();
+
+    // STEP 2: Open Year Grid
+
+    wait.until(
+        ExpectedConditions.elementToBeClickable(yearHeaderLocator)
+    ).click();
+
+    By yearGrid = By.xpath(
+        "//app-advance-calendar//div[contains(@class,'years-grid')]"
+    );
+
+    wait.until(
+        ExpectedConditions.visibilityOfElementLocated(yearGrid)
+    );
+
+    System.out.println("Year Grid Opened Successfully");
+
+    // STEP 3: Find Required Year Range
+
+    while (true) {
+
+        WebElement rangeHeader = wait.until(
+            ExpectedConditions.visibilityOfElementLocated(
+                yearHeaderLocator
+            )
+        );
+
+        String range = rangeHeader.getText().trim();
+
+        java.util.regex.Matcher matcher =
+            java.util.regex.Pattern.compile("\\d{4}").matcher(range);
+
+        if (!matcher.find()) {
+            throw new RuntimeException("Invalid year range: " + range);
+        }
+
+        int startYear = Integer.parseInt(matcher.group());
+
+        if (!matcher.find()) {
+            throw new RuntimeException("Invalid year range: " + range);
+        }
+
+        int endYear = Integer.parseInt(matcher.group());
+
+        if (year >= startYear && year <= endYear) {
+            break;
+        }
+
+        String oldRange = range;
+
+        String navigation =
+            year > endYear ? "next" : "prev";
+
+        By navigationButton = By.xpath(
+            "//app-advance-calendar//button[contains(@class,'month-nav') and contains(@class,'"
+            + navigation + "')]"
+        );
+
+        wait.until(
+            ExpectedConditions.elementToBeClickable(navigationButton)
+        ).click();
+
+        wait.until(
+            ExpectedConditions.not(
+                ExpectedConditions.textToBe(
+                    yearHeaderLocator, oldRange
+                )
+            )
+        );
+    }
+
+    // STEP 4: Select Year
+
+    By yearLocator = By.xpath(
+        "//app-advance-calendar//button[contains(@class,'year-button') and normalize-space()='"
+        + year + "']"
+    );
+
+    wait.until(
+        ExpectedConditions.elementToBeClickable(yearLocator)
+    ).click();
+
+    System.out.println("Year Selected: " + year);
+
+
+ // STEP 5: Open Month Grid
+
+ By monthTitle = By.xpath(
+     "//app-advance-calendar//div[contains(@class,'month-title')]"
+ );
+
+ wait.until(
+     ExpectedConditions.elementToBeClickable(monthTitle)
+ ).click();
+
+ // STEP 6: Wait for Month Grid
+
+ By monthsGrid = By.xpath(
+     "//app-advance-calendar//div[contains(@class,'months-grid')]"
+ );
+
+ wait.until(
+     ExpectedConditions.visibilityOfElementLocated(monthsGrid)
+ );
+
+ System.out.println("Month Grid Opened Successfully");
+
+ // STEP 7: Select Month
+
+ By monthLocator = By.xpath(
+     "//app-advance-calendar//button[contains(@class,'month-button') and normalize-space()='"
+     + month + "']"
+ );
+
+ wait.until(
+     ExpectedConditions.elementToBeClickable(monthLocator)
+ ).click();
+
+ System.out.println("Month Selected: " + month);
+
+ // STEP 8: Select Day
+
+ By dayLocator = By.xpath(
+     "//app-advance-calendar//button[contains(@class,'day-button') and normalize-space()='"
+     + day + "']"
+ );
+
+ wait.until(
+     ExpectedConditions.elementToBeClickable(dayLocator)
+ ).click();
+
+ System.out.println("DOB Selected Successfully: " + date);
+}
 
 }

@@ -1,19 +1,19 @@
+
 package base;
 
 import java.time.Duration;
 
 import org.openqa.selenium.WebDriver;
-import org.testng.annotations.AfterMethod;
-import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.AfterSuite;
+import org.testng.annotations.BeforeSuite;
 import org.testng.annotations.Optional;
-import org.testng.annotations.Parameters;
 
 import driver.Driverfactory;
 import utilities.ConfigReader;
 
 public class BaseClass {
-	
-    @BeforeMethod(alwaysRun = true)
+
+    @BeforeSuite(alwaysRun = true)
     public void setup(@Optional("chrome") String browser)
             throws Throwable {
 
@@ -34,19 +34,14 @@ public class BaseClass {
     }
 
     protected WebDriver getDriver() {
-
         return Driverfactory.getDriver();
     }
 
-    @AfterMethod(alwaysRun = false)
+    @AfterSuite(alwaysRun = true)
     public void tearDown() {
 
-        System.out.println(
-                "Closing browser | Thread ID: "
-                + Thread.currentThread().getId()
-        );
+        System.out.println("Closing CAM browser session");
 
         Driverfactory.quitDriver();
     }
-
 }
