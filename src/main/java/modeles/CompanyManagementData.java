@@ -52,8 +52,9 @@ public class CompanyManagementData {
 	    private String BranchCode;
 	    private String AlternateBranchCode;
 	    private String Country;
+	    private String Countrycode;
 	    private String State;
-	    private String City;
+	    private String city;
 	    private String PostalCode;
 	    private String StreetAddress;
 	    private String ContactName;
@@ -84,6 +85,13 @@ public class CompanyManagementData {
 	    private String ButtonAction;
 	    private String DOB;
 	    private String UserType;
+	    private String Relationship;
+	    private String DocumentType;
+	    private String Nationality;
+	    private String ValidFrom;
+	    private String PassportNumber;
+	  
+	    
 	    public CompanyManagementData(
 	    		
 	    		   String TestCaseID,
@@ -136,8 +144,9 @@ public class CompanyManagementData {
 	               String BranchCode,
 	               String AlternateBranchCode,
 	               String Country,
+	               String Countrycode,
 	               String State,
-	               String City,
+	               String city,
 	               String PostalCode,
 	               String StreetAddress,
 	               String ContactName,
@@ -167,7 +176,13 @@ public class CompanyManagementData {
 	               
 	               String ButtonAction,
 	               String DOB,
-	               String UserType
+	               String UserType,
+	               String Relationship,
+	               String DocumentType,
+	               String Nationality,
+	               String ValidFrom,
+	               String PassportNumber
+	               
 	               
 	               
 	               
@@ -231,8 +246,9 @@ public class CompanyManagementData {
 	    	this.BranchCode = BranchCode;
 	    	this.AlternateBranchCode = AlternateBranchCode;
 	    	this.Country = Country;
+	    	this.Countrycode=Countrycode;
 	    	this.State = State;
-	    	this.City=City;
+	    	this.city=city;
 	    	this.PostalCode = PostalCode;
 	    	this.StreetAddress = StreetAddress;
 	    	this.ContactName = ContactName;
@@ -263,6 +279,11 @@ public class CompanyManagementData {
 	        this.ButtonAction = ButtonAction;
 	        this.DOB = DOB;
 	        this.UserType=UserType;
+	        this. Relationship=Relationship;
+	        this. DocumentType=DocumentType;
+	        this.Nationality=Nationality;
+	        this.ValidFrom=ValidFrom;
+	        this.PassportNumber=PassportNumber;
 	    }
 
 	     		
@@ -555,7 +576,9 @@ public class CompanyManagementData {
 	    public String getCountry() {
 	        return Country;
 	    }
-
+	    public String getCountrycode() {
+	        return Countrycode;
+	    }
 	    public void setCountry(String country) {
 	        Country = country;
 	    }
@@ -568,18 +591,14 @@ public class CompanyManagementData {
 	        State = state;
 	    }
 	    public String getCity() {
-	        return City;
+	        return city;
 	    }
-	    public void setCity(String City) {
-	    	City = City;
-	    }
+	   
 	    public String getPostalCode() {
 	        return PostalCode;
 	    }
 
-	    public void setPostalCode(String postalCode) {
-	        PostalCode = postalCode;
-	    }
+	 
 
 	    public String getStreetAddress() {
 	        return StreetAddress;
@@ -779,16 +798,19 @@ public class CompanyManagementData {
 	        return DOB;
 	    }
 
-	    public void setDOB(String DOB) {
-	        this.DOB = DOB;
-	    }
+	  
 	    
 	    public String getUserType() {
 	        return UserType;
 	    }
 
-	    public void setUserType(String DOB) {
-	        this.UserType = UserType;
+	   
+	    
+	    public String getRelationship() {
+	        return Relationship;
+	    }
+	    public String getDocumentType() {
+	        return DocumentType;
 	    }
 @Override
 public String toString() {

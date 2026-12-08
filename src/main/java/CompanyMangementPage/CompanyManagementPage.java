@@ -54,7 +54,7 @@ public class CompanyManagementPage extends BasePage {
 	@FindBy(xpath = "//button[@class='settings-home__card' and @title='Divisions']")
 	private WebElement DivisionDetailsbtn;
 	
-	@FindBy(xpath = "//button[(contains(@class,'table-card-add') or contains(@class,'empty-state__action')) and (normalize-space(.)='Add' or contains(normalize-space(.),'Add new'))]")
+	@FindBy(xpath = "//button[@type='button' and contains(@class,'btn-danger') and normalize-space()='Add new']")
 	private WebElement AddNewBtn;
 	
 	@FindBy(xpath = "//input[@placeholder='Enter division name']")
@@ -62,6 +62,9 @@ public class CompanyManagementPage extends BasePage {
 
 	@FindBy(xpath = "//div[contains(@class,'cam-actions')]//button[normalize-space()='Save']")
 	private WebElement savebtn;
+	
+	@FindBy(xpath = "//button[@type='submit' and normalize-space()='Update']")
+	private WebElement updatebtn;
 
 	@FindBy(xpath = "//div[@class='cookie-banner__actions' and contains(.,'Accept all')]")
 	private WebElement acceptAllbtn;
@@ -72,7 +75,7 @@ public class CompanyManagementPage extends BasePage {
 	@FindBy(xpath = "//*[normalize-space()='Division has been updated.']")
 	private WebElement divisionUpdatedMessage;
 //Branch
-	@FindBy(xpath = "//a[(@routerlinkactive='cam-sidebar__item--active' or @routerlinkactive='settings-menu__link--active') and contains(.,'Branches')]")
+	@FindBy(xpath = "//button[@class='settings-home__card' and @title='Branches']")
 	private WebElement BranchLink;
 	
 //	@FindBy(xpath = "//label[contains(normalize-space(),'Division')]/following-sibling::app-searchable-combobox")
@@ -97,7 +100,7 @@ public class CompanyManagementPage extends BasePage {
 	@FindBy(xpath = "//label[@for='city']/following-sibling::app-searchable-combobox")
 	private WebElement CityDropdown;
 	// Cost Centre Overview Element
-	@FindBy(xpath = "//a[(@routerlinkactive='cam-sidebar__item--active' or @routerlinkactive='settings-menu__link--active') and contains(.,'Cost centers')]")
+	@FindBy(xpath = "//button[@class='settings-home__card' and @title='Cost centers']")
 	private WebElement CostcenteroverviewLink;
 
 	@FindBy(xpath = "//input[@placeholder='Enter cost center name']")
@@ -105,9 +108,15 @@ public class CompanyManagementPage extends BasePage {
 
 	@FindBy(xpath = "//input[@placeholder='Enter cost center code']")
 	private WebElement CostCentreCodeTextbox;
-
+//
+//	@FindBy(xpath = "//label[normalize-space()='Associate with branch']/following-sibling::app-multi-select-combobox//button[@aria-label='Toggle dropdown']")
+//	private WebElement AssociatewithBranchDropdown;
+	
 	@FindBy(xpath = "//label[normalize-space()='Associate with branch']/following-sibling::app-multi-select-combobox//button[@aria-label='Toggle dropdown']")
 	private WebElement AssociatewithBranchDropdown;
+	
+	@FindBy(xpath = "//label[normalize-space()='Associate with branch']/following-sibling::app-multi-select-combobox//input[contains(@class,'cam-combobox__input')]")
+	private WebElement AssociatewithBranchInput;
 	
 	@FindBy(xpath = "//*[normalize-space()='Cost center has been added.']")
 	private WebElement costCentreSuccessMessage;
@@ -233,7 +242,7 @@ public class CompanyManagementPage extends BasePage {
 //projectdetails
 	
 
-	@FindBy(xpath = "//a[(@routerlinkactive='cam-sidebar__item--active' or @routerlinkactive='settings-menu__link--active') and contains(.,'Projects')]")
+	@FindBy(xpath = "//button[@class='settings-home__card' and @title='Projects']")
 	private WebElement ProjectDetailsLink;
 	
 	@FindBy(xpath = "//input[@formcontrolname='name']")
@@ -246,11 +255,12 @@ public class CompanyManagementPage extends BasePage {
 	private WebElement ProjectAddSuccessMessage;
 	
 	//Corporate Crad
-	@FindBy(xpath = "//a[(@routerlinkactive='cam-sidebar__item--active' or @routerlinkactive='settings-menu__link--active') and contains(.,'Corporate cards')]")
+	@FindBy(xpath = "//button[@class='settings-home__card' and @title='Corporate cards']")
 	private WebElement CorporateCardsLink;
-
+	@FindBy(xpath = "//button[@type='button' and contains(@class,'btn-danger') and normalize-space()='Update']")
+	private WebElement corporateardupdatebtn;
 	
-	@FindBy(xpath = "//button[(contains(@class,'table-card-add') or contains(@class,'empty-state__action')) and (normalize-space(.)='Add' or contains(normalize-space(.),'Add new'))]")
+	@FindBy(xpath = "//button[@type='button' and contains(@class,'btn-danger') and normalize-space()='Add new']")
 	private WebElement CorporateCradAddNewBtn;
 	@FindBy(xpath = "//input[@formcontrolname='cardName']")
 	private WebElement CardNameTextbox;
@@ -285,7 +295,7 @@ public class CompanyManagementPage extends BasePage {
 	@FindBy(xpath = "//div[@class='cam-combobox__control']")
 	private WebElement ProductCheckBox;
 	//Business Unit Overview
-	@FindBy(xpath = "//a[(@routerlinkactive='cam-sidebar__item--active' or @routerlinkactive='settings-menu__link--active') and contains(.,'Business units')]")
+	@FindBy(xpath = "//button[@class='settings-home__card' and @title='Business units']")
 	private WebElement BusinessUnitOverViewLink;
 	
 	
@@ -355,67 +365,108 @@ public class CompanyManagementPage extends BasePage {
 	
 	// ADD DIVISION
 
-	public void AddDivison(CompanyManagementData data) {
-		openDivisionDetails();
 
-		
-		webdriverutility.click(AddNewBtn);
+public void AddDivison(CompanyManagementData data) {
 
-		wait.until(ExpectedConditions.visibilityOf(DivisonNametxtbox));
+    openDivisionDetails();
 
-		webdriverutility.sendKeys(DivisonNametxtbox, data.getDivison_Name());
-		String status = data.getStatus()[0].trim();
+    webdriverutility.click(AddNewBtn);
 
-		
+    wait.until(
+        ExpectedConditions.visibilityOf(DivisonNametxtbox)
+    );
 
-		By statusRadioBtn = By.xpath("//div[contains(@class,'cam-radio-group')]//label[.//*[normalize-space()='"
-				+ status + "'] or normalize-space()='" + status + "']");
+    // Generate and Store Runtime Division Name
+    String divisionName =
+        TestDataGenerator.generateDivison_Name(data.getDivison_Name());
 
-		WebElement statusOption = wait.until(ExpectedConditions.elementToBeClickable(statusRadioBtn));
+    System.out.println(
+        "TC01 Generated Division Name: " + divisionName
+    );
 
-		statusOption.click();
-		
-		
-		clickSaveButton();
-		// Validate Add success message
+    // Enter Division Name
+    webdriverutility.sendKeys(
+        DivisonNametxtbox,
+        divisionName
+    );
+
+    String status = data.getStatus()[0].trim();
+
+    By statusRadioBtn = By.xpath(
+        "//div[contains(@class,'cam-radio-group')]//label[.//*[normalize-space()='"
+        + status + "'] or normalize-space()='" + status + "']"
+    );
+
+    WebElement statusOption = wait.until(
+        ExpectedConditions.elementToBeClickable(statusRadioBtn)
+    );
+
+    statusOption.click();
+
+    // Save Division
+    clickSaveButton();
+
+    // Validate Add Success Message
+    wait.until(
+        ExpectedConditions.visibilityOf(successMessage)
+    );
+
+    String actualMessage = successMessage.getText().trim();
+
+    String expectedMessage = "Division has been added.";
+
+    ReportUtil.logInfo(
+        "<b>Division Added Success Message:</b> " + actualMessage
+    );
+
+    ReportUtil.attachFullPageScreenshot(
+        driver,
+        status
+    );
+
+    Assert.assertEquals(
+        actualMessage,
+        expectedMessage,
+        "Division success message validation failed"
+    );
+
+    System.out.println(
+        "Success message validated: " + actualMessage
+    );
+
+    // Store Successfully Created Runtime Division Name
+    TestListener.setRuntimeDivisionName(divisionName);
+
+    System.out.println(
+        "Runtime Created Division Stored: " + divisionName
+    );
+
+    wait.until(
+        ExpectedConditions.invisibilityOf(successMessage)
+    );
+
+    driver.navigate().refresh();
+
+    wait.until(
+        ExpectedConditions.visibilityOfElementLocated(
+            By.cssSelector("div.table-card")
+        )
+    );
+
+   
+}
+
 	
-
-		wait.until(ExpectedConditions.visibilityOf(successMessage));
-
-		String actualMessage = successMessage.getText().trim();
-
-		String expectedMessage = "Division has been added.";
-		ReportUtil.logInfo(
-		        "<b>Division Added Success Message:</b> " + actualMessage
-		);
-
-		ReportUtil.attachFullPageScreenshot(driver, status);
-		Assert.assertEquals(actualMessage, expectedMessage, "Division success message validation failed");
-
-		System.out.println("Success message validated: " + actualMessage);
-
-		wait.until(ExpectedConditions.invisibilityOf(successMessage));
-
-		driver.navigate().refresh();
-		wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector("div.table-card")));
-		// Edit the same newly added division
-
-	}
-
-	
-	public void verifyDivisionAddedMessage() {
-
-		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
-		
-	}
 
 	// EDIT DIVISION
 
 
 public void EditDivison(CompanyManagementData data) {
 
-    openDivisionDetails();
+	 webdriverutility.click(AccountManagementbtn);
+	   
+	    webdriverutility.click(DivisionDetailsbtn);
+
 
     String oldDivisionName = data.getDivison_Name();
 
@@ -486,7 +537,7 @@ public void EditDivison(CompanyManagementData data) {
 
  // Save updated division
 
-clickSaveButton();
+updatebtn.click();
 
 // Capture Division update success message
 By updateMessageLocator = By.xpath(
@@ -532,7 +583,10 @@ System.out.println(
 
 	public void DeleteDivison(CompanyManagementData data) {
 
-		openDivisionDetails();
+		 webdriverutility.click(AccountManagementbtn);
+		   
+		    webdriverutility.click(DivisionDetailsbtn);
+
 		
 		String divisionName = data.getDivison_Name();
 
@@ -647,143 +701,131 @@ System.out.println(
 	    );
 	}
 
+
+
 	public void AddBranch(CompanyManagementData data) {
 
-	    openBranchDetails();
+	    webdriverutility.click(AccountManagementbtn);
+
+	    webdriverutility.click(BranchLink);
 
 	    // Click Add New
-	    webdriverutility.click(AddNewBtn);
+	    wait.until(
+	        ExpectedConditions.elementToBeClickable(AddNewBtn)
+	    ).click();
 
-	    
 	    // Wait for Add form
 	    wait.until(
 	        ExpectedConditions.visibilityOf(BranchDivionTextbox)
 	    );
 
-	    // Select Division
-	    String division = TestListener.getRuntimeDivisionName().trim();
+	    // Get Runtime Created Division Name
+	    String division = TestListener.getRuntimeDivisionName();
 
-	    BranchDivionTextbox.click();
+	    if (division == null || division.trim().isEmpty()) {
+	        throw new RuntimeException(
+	            "Runtime Division Name is not available in TestListener!"
+	        );
+	    }
 
-	    wait.until(
-	        ExpectedConditions.visibilityOf(BranchDivionTextbox)
+	    division = division.trim();
+
+	    System.out.println(
+	        "Runtime Division Name for Branch: " + division
 	    );
 
-	    BranchDivionTextbox.sendKeys(division);
+	    // Select Runtime Created Division
+	    selectSearchableDropdown(BranchDivionTextbox, division);
 
-	    By divisionOption = By.xpath(
-	        "//*[normalize-space(text())='" + division + "']"
+	    System.out.println(
+	        "Selected Runtime Created Division in Branch: " + division
 	    );
 
-	    wait.until(
-	        ExpectedConditions.elementToBeClickable(divisionOption)
-	    ).click();
-
-	    // Enter Corporate Branch Name
-	    String branchName = data.getBranchName().trim();
+	    // Corporate Branch Name
+	    String branchName =
+	        TestDataGenerator.generateBranchName(data.getBranchName());
 
 	    webdriverutility.sendKeys(
 	        CorporateBranchNameTxtbox, branchName
 	    );
 
-	    // Enter Branch Code
-	    String branchCode = data.getBranchCode().trim();
+	    // Branch Code
+	    String branchCode =
+	        TestDataGenerator.generateBranchCode(data.getBranchCode());
 
 	    webdriverutility.sendKeys(
 	        BranchCodeTxtbox, branchCode
 	    );
 
-	    // Enter Alternate Branch Code
+	    // Alternate Branch Code
 	    String alternateCode = data.getAlternateBranchCode().trim();
 
 	    webdriverutility.sendKeys(
 	        AlternateBranchCodeTxtbox, alternateCode
 	    );
 
-	 // Select Country
-	    String country = data.getCountry().trim();
-
-	    CountryDropdown.click();
+	    // Select Country - First Index
+	    String country = data.getCountry().split(",")[0].trim();
 
 	    WebElement countryInput = CountryDropdown.findElement(
 	        By.xpath(".//input[@id='country']")
 	    );
 
-	    countryInput.clear();
-	    countryInput.sendKeys(country);
+	    selectSearchableDropdown(countryInput, country);
 
-	    By countryOption = By.xpath(
-	        "//div[contains(@class,'cam-combobox__option') and normalize-space(.)='" 
-	        + country + "']"
-	    );
+	    System.out.println("Selected Country: " + country);
 
-	    wait.until(
-	        ExpectedConditions.visibilityOfElementLocated(countryOption)
-	    ).click();	  
-	 // Select State
-	    String state = data.getState().trim();
-
-	    StateDropdown.click();
+	    // Select State - First Index
+	    String state = data.getState().split(",")[0].trim();
 
 	    WebElement stateInput = StateDropdown.findElement(
-	        By.xpath(".//input")
+	        By.xpath(".//input[@id='state']")
 	    );
 
-	    stateInput.sendKeys(state);
+	    selectSearchableDropdown(stateInput, state);
 
-	    By stateOption = By.xpath(
-	        "//div[contains(@class,'cam-combobox__option') and normalize-space()='" 
-	        + state + "']"
-	    );
+	    System.out.println("Selected State: " + state);
 
-	    wait.until(
-	        ExpectedConditions.elementToBeClickable(stateOption)
-	    ).click();
+	    // Select City - First Index
+	    String city = data.getCity().split(",")[0].trim();
 
-	    // Select City
-	    String city = data.getCity().trim();
-
-	    CityDropdown.click();
+	    System.out.println("City: " + city);
 
 	    WebElement cityInput = CityDropdown.findElement(
 	        By.xpath(".//input")
 	    );
 
-	    cityInput.sendKeys(city);
+	    selectSearchableDropdown(cityInput, city);
 
-	    By cityOption = By.xpath(
-	        "//div[contains(@class,'cam-combobox__option') and normalize-space()='" 
-	        + city + "']"
-	    );
+	    System.out.println("Selected City: " + city);
 
-	    wait.until(
-	        ExpectedConditions.elementToBeClickable(cityOption)
-	    ).click();
-	    // Enter Postal Code
-	    String postalCode = data.getPostalCode().trim();
+	    // Postal Code - First Index
+	    String postalCode = data.getPostalCode().split(",")[0].trim();
 
 	    webdriverutility.sendKeys(
 	        PostalCodeTxtbox, postalCode
 	    );
 
-	    // Enter Street Address
+	    // Street Address
 	    String streetAddress = data.getStreetAddress().trim();
 
 	    webdriverutility.sendKeys(
 	        StreetAddressTxtbox, streetAddress
 	    );
 
-	    // Enter Telephone Number
+	    // Telephone Number
 	    String phoneNumber = data.getPhoneNumber().trim();
-	    System.out.println("Phone number is:"+phoneNumber);
+
+	    System.out.println("Phone number is: " + phoneNumber);
 
 	    webdriverutility.sendKeys(
 	        TelephoneNumberTxtbox, phoneNumber
 	    );
 
-	    // Enter Fax Number (if available)
+	    // Fax Number
 	    String fax = data.getDepartmentFax().trim();
-	    System.out.println("Fax Number is:"+fax);
+
+	    System.out.println("Fax Number is: " + fax);
 
 	    if (!fax.isEmpty()) {
 	        webdriverutility.sendKeys(FaxTxtbox, fax);
@@ -808,14 +850,14 @@ System.out.println(
 	        ContactMobileTxtbox, phoneNumber
 	    );
 
-	    // Enter GDS Office ID
+	    // GDS Office ID
 	    String gdsOfficeId = data.getGDSOfficeId().trim();
 
 	    webdriverutility.sendKeys(
 	        GDSOfficeIDTxtbox, gdsOfficeId
 	    );
 
-	    // Enter Security Manager ID
+	    // Security Manager ID
 	    String securityManagerId =
 	        data.getSecurityManagerID().trim();
 
@@ -823,7 +865,7 @@ System.out.println(
 	        SecurityManagerIDTxtbox, securityManagerId
 	    );
 
-	    // Enter Business Loyalty ID
+	    // Business Loyalty ID
 	    String businessLoyaltyId =
 	        data.getBusinessLoyaltyID().trim();
 
@@ -831,23 +873,15 @@ System.out.println(
 	        BusinessLoyaltyIDTxtbox, businessLoyaltyId
 	    );
 
-	    // Select Nature of Business
+	    // Nature of Business
 	    String natureOfBusiness =
 	        data.getNatureOfBusiness().trim();
 
-	    NatureOfBusinessDropdown.click();
-	    NatureOfBusinessDropdown.sendKeys(natureOfBusiness);
-
-	    By natureOption = By.xpath(
-	        "//div[contains(@class,'cam-combobox__option') and normalize-space()='"
-	        + natureOfBusiness + "']"
+	    selectSearchableDropdown(
+	        NatureOfBusinessDropdown, natureOfBusiness
 	    );
 
-	    wait.until(
-	        ExpectedConditions.elementToBeClickable(natureOption)
-	    ).click();
-
-	    // Enter Tax Identification Number
+	    // Tax Identification Number
 	    String taxNumber =
 	        data.getTaxIdentificationNumber().trim();
 
@@ -855,7 +889,7 @@ System.out.println(
 	        TaxIdentificationNumberTxtbox, taxNumber
 	    );
 
-	    // Enter Additional References
+	    // Additional References
 	    webdriverutility.sendKeys(
 	        AdditionalRef1Txtbox, data.getAdditionalRef1().trim()
 	    );
@@ -876,28 +910,42 @@ System.out.println(
 	        AdditionalRef5Txtbox, data.getAdditionalRef5().trim()
 	    );
 
-	 // Day Team
-	    webdriverutility.sendKeys(DTEmailTextbox, data.getEmail().trim());
-	    webdriverutility.sendKeys(DTContactNumberTextbox, data.getPhoneNumber().trim());
-	    webdriverutility.sendKeys(DTBusinessHoursTextbox, data.getBusinessHours().trim());
+	    // Day Team
+	    webdriverutility.sendKeys(DTEmailTextbox, email);
+
+	    webdriverutility.sendKeys(
+	        DTContactNumberTextbox, phoneNumber
+	    );
+
+	    webdriverutility.sendKeys(
+	        DTBusinessHoursTextbox, data.getBusinessHours().trim()
+	    );
 
 	    // Emergency Travel Services Team
-	    webdriverutility.sendKeys(ETSTEmailTextbox, data.getEmail().trim());
-	    webdriverutility.sendKeys(ETSTContactNumberTextbox, data.getPhoneNumber().trim());
-	    webdriverutility.sendKeys(ETSTBusinessHoursTextbox, data.getBusinessHours().trim());
+	    webdriverutility.sendKeys(ETSTEmailTextbox, email);
+
+	    webdriverutility.sendKeys(
+	        ETSTContactNumberTextbox, phoneNumber
+	    );
+
+	    webdriverutility.sendKeys(
+	        ETSTBusinessHoursTextbox, data.getBusinessHours().trim()
+	    );
 
 	    // Technical and Navigational Support Team
-	    webdriverutility.sendKeys(TNSTEmailTextbox, data.getEmail().trim());
-	    webdriverutility.sendKeys(TNSTContactNumberTextbox, data.getPhoneNumber().trim());
-	    webdriverutility.sendKeys(TNSTBusinessHoursTextbox, data.getBusinessHours().trim());
+	    webdriverutility.sendKeys(TNSTEmailTextbox, email);
 
-	    // Save Branch
-	    clickSaveButton();  
-	    
-	    
-	    
-	    
-	   
+	    webdriverutility.sendKeys(
+	        TNSTContactNumberTextbox, phoneNumber
+	    );
+
+	    webdriverutility.sendKeys(
+	        TNSTBusinessHoursTextbox, data.getBusinessHours().trim()
+	    );
+
+	    // Save Branch - Only ONE click
+	    clickSaveButton();
+
 	    // Capture Success Message
 	    WebElement message = wait.until(
 	        ExpectedConditions.visibilityOf(BranchSuccessMessage)
@@ -925,73 +973,203 @@ System.out.println(
 	        "Branch addition failed: " + actualMessage
 	    );
 
+	    // Store Runtime Created Branch Name
+	    TestListener.setRuntimeBranchName(branchName);
+
 	    System.out.println(
 	        "Branch successfully added: " + branchName
 	    );
 	}
-
 	public void AddCostCentre(CompanyManagementData data) {
 
-	openCostCentreOverview();
-		
-	webdriverutility.click(AddNewBtn);
-		wait.until(ExpectedConditions.visibilityOf(CostCentreNameTextbox));
-		webdriverutility.sendKeys(CostCentreNameTextbox, data.getCostCentre_Name());
-		
-		wait.until(ExpectedConditions.visibilityOf(CostCentreCodeTextbox));
-		
-		webdriverutility.sendKeys(CostCentreCodeTextbox, data.getCostCentre_code());
-		
-		// Click Associate Branch dropdown
-		wait.until(
-		    ExpectedConditions.elementToBeClickable(AssociatewithBranchDropdown)
-		);
+	    webdriverutility.click(AccountManagementbtn);
 
-		webdriverutility.click(AssociatewithBranchDropdown);
+	    webdriverutility.click(CostcenteroverviewLink);
 
-		// Select required branch
-		By branchOption = By.xpath(
-		    "//*[normalize-space()='" + data.getAssociate_Branch() + "']"
-		);
+	    webdriverutility.click(AddNewBtn);
 
-		WebElement option = wait.until(
-		    ExpectedConditions.elementToBeClickable(branchOption)
-		);
-
-		option.click();
-		webdriverutility.click(CostCentreNameTextbox);
-		clickSaveButton();
-		  // Validate success message
 	    wait.until(
-	            ExpectedConditions.visibilityOf(costCentreSuccessMessage)
+	        ExpectedConditions.visibilityOf(CostCentreNameTextbox)
 	    );
 
-	    String actualMessage =
-	            costCentreSuccessMessage.getText().trim();
+	    // Generate and Enter Cost Centre Name
 
-	    String expectedMessage = "Cost center has been added.";
-	    ReportUtil.logInfo(
-		        "<b>Cost center added message:</b> " + actualMessage
-		);
-		ReportUtil.attachFullPageScreenshot(driver, "message screenshot");
-	    Assert.assertEquals(
-	            actualMessage,
-	            expectedMessage,
-	            "Cost Centre success message validation failed"
+	    String costCentreName =
+	        TestDataGenerator.generateCostCentre_Name(
+	            data.getCostCentre_Name()
+	        );
+
+	    webdriverutility.sendKeys(
+	        CostCentreNameTextbox,
+	        costCentreName
+	    );
+
+	    // Generate and Enter Cost Centre Code
+
+	    wait.until(
+	        ExpectedConditions.visibilityOf(CostCentreCodeTextbox)
+	    );
+	    String costCentreCode =
+	            TestDataGenerator.generateCostCentre_code(
+	                    data.getCostCentre_code()
+	            );
+
+	    webdriverutility.sendKeys(
+	            CostCentreCodeTextbox,
+	            costCentreCode
+	    );
+	
+	  
+
+	    // Get Runtime Created Branch Name
+
+	    String branchName = TestListener.getRuntimeBranchName();
+
+	    if (branchName == null || branchName.trim().isEmpty()) {
+	        throw new RuntimeException(
+	            "Runtime Branch Name is not available in TestListener!"
+	        );
+	    }
+
+	    branchName = branchName.trim();
+
+	    System.out.println(
+	        "Runtime Branch Name for Cost Centre: " + branchName
+	    );
+
+	    // Scroll Associate Branch Dropdown into center
+
+	    ((JavascriptExecutor) driver).executeScript(
+	        "arguments[0].scrollIntoView({block:'center'});",
+	        AssociatewithBranchDropdown
+	    );
+
+	    // Wait for dropdown visibility
+
+	    wait.until(
+	        ExpectedConditions.visibilityOf(AssociatewithBranchDropdown)
+	    );
+
+	    // Click dropdown using JavaScript
+
+	    ((JavascriptExecutor) driver).executeScript(
+	        "arguments[0].click();",
+	        AssociatewithBranchDropdown
+	    );
+
+	    System.out.println("Associate Branch dropdown opened.");
+
+	    // Locate Runtime Created Branch
+
+	    By branchOption = By.xpath(
+	        "//label[normalize-space()='Associate with branch']"
+	        + "/following-sibling::app-multi-select-combobox"
+	        + "//label[contains(@class,'cam-combobox__option') "
+	        + "and normalize-space(.)='" + branchName + "']"
+	    );
+
+	    // Wait for branch option visibility
+
+	    WebElement option = wait.until(
+	        ExpectedConditions.visibilityOfElementLocated(branchOption)
+	    );
+
+	    // Scroll branch option into view
+
+	    ((JavascriptExecutor) driver).executeScript(
+	        "arguments[0].scrollIntoView({block:'center'});",
+	        option
+	    );
+
+	    // Select Runtime Created Branch
+
+	    ((JavascriptExecutor) driver).executeScript(
+	        "arguments[0].click();",
+	        option
 	    );
 
 	    System.out.println(
-	            "Cost Centre success message validated: " + actualMessage
+	        "Selected Runtime Created Branch in Cost Centre: " + branchName
 	    );
 
-	  
+	    // Close dropdown
+
+	    CostCentreNameTextbox.click();
+
+	    // Save
+
+	    clickSaveButton();
+
+	    // Validate Success Message
+
+	    wait.until(
+	        ExpectedConditions.visibilityOf(costCentreSuccessMessage)
+	    );
+
+	    String actualMessage =
+	        costCentreSuccessMessage.getText().trim();
+
+	    String expectedMessage = "Cost center has been added.";
+
+	    System.out.println(
+	        "Cost Centre Add Message: " + actualMessage
+	    );
+
+	    ReportUtil.logInfo(
+	        "<b>Cost center added message:</b> " + actualMessage
+	    );
+
+	    Assert.assertEquals(
+	        actualMessage,
+	        expectedMessage,
+	        "Cost Centre success message validation failed"
+	    );
+
+	    // Screenshot
+
+	    ReportUtil.attachFullPageScreenshot(
+	        driver,
+	        "Cost Centre added message"
+	    );
+
+	    System.out.println(
+	        "Cost Centre success message validated: " + actualMessage
+	    );
+
+	    // Store Runtime Cost Centre Name
+	 // Store generated values in Data Object
+
+	    data.setCostCentre_Name(costCentreName);
+	    data.setCostCentre_code(costCentreCode);
+
+	    // Store Runtime values in TestListener
+
+	    TestListener.setRunTimeCostcentreName(costCentreName);
+	    TestListener.setRunTimeCostcentreCode(costCentreCode);
+
+	    // Print stored values
+
+	    System.out.println(
+	            "Runtime Cost Centre Name Stored: " + costCentreName
+	    );
+
+	    System.out.println(
+	            "Runtime Cost Centre Code Stored: " + costCentreCode
+	    );
+
+	    TestListener.setRunTimeCostcentreName(costCentreName);
+
+	    System.out.println(
+	        "Runtime Cost Centre Name Stored: " + costCentreName
+	    );
 	}
-
-
 
 public void EditCostCentre(CompanyManagementData data) {
 
-    openCostCentreOverview();
+//	  webdriverutility.click(AccountManagementbtn);
+//
+//	    webdriverutility.click(CostcenteroverviewLink);
+
 
     String oldCostCentreName = data.getCostCentre_Name();
     String oldCostCentreCode = data.getCostCentre_code();
@@ -1067,7 +1245,7 @@ public void EditCostCentre(CompanyManagementData data) {
     );
 
     // Save updated Cost Centre
-    clickSaveButton();
+   updatebtn.click();
 
     // Validate update success message
     By updateMessageLocator = By.xpath(
@@ -1190,7 +1368,9 @@ private void clearAndEnterText(WebElement element, String value) {
 
 public void DeleteCostCentre(CompanyManagementData data) {
 
-    openCostCentreOverview();
+	  webdriverutility.click(AccountManagementbtn);
+
+	    webdriverutility.click(CostcenteroverviewLink);
 
     String costCentreName = data.getCostCentre_Name();
     String costCentreCode = data.getCostCentre_code();
@@ -1326,45 +1506,88 @@ private WebElement findCostCentreRow(
    return findElementAcrossPages(rowLocator);
 }
 
+
 public void AddProject(CompanyManagementData data) {
-	
-	openProjectDetails();
-	webdriverutility.click(AddNewBtn);
-wait.until(ExpectedConditions.visibilityOf(ProjectNameTextbox));
 
-webdriverutility.sendKeys(ProjectNameTextbox,data.getProject_Name().trim());
+    webdriverutility.click(AccountManagementbtn);
+    webdriverutility.click(ProjectDetailsLink);
+    webdriverutility.click(AddNewBtn);
 
-wait.until(ExpectedConditions.visibilityOf(ProjectCodeTextbox));
+    // Generate and Enter Project Name
+    wait.until(
+            ExpectedConditions.visibilityOf(ProjectNameTextbox)
+    );
 
-webdriverutility.sendKeys(ProjectCodeTextbox,data.getProject_Code().trim());
+    String projectName = TestDataGenerator.generateProjectName(
+            data.getProject_Name()
+    );
 
-clickSaveButton();
-wait.until(
-        ExpectedConditions.visibilityOf(ProjectAddSuccessMessage)
-);
+    webdriverutility.sendKeys(
+            ProjectNameTextbox,
+            projectName
+    );
 
-String actualMessage =
-ProjectAddSuccessMessage.getText().trim();
-ReportUtil.logInfo(
-        "<b>project added message</b> " + actualMessage
-);
-ReportUtil.attachFullPageScreenshot(driver, "message screenschot");
-String expectedMessage = "Project has been added.";
+    // Generate and Enter Project Code
+    wait.until(
+            ExpectedConditions.visibilityOf(ProjectCodeTextbox)
+    );
 
-Assert.assertEquals(
-        actualMessage,
-        expectedMessage,
-        "ProjectAddSuccess message validation failed"
-);
+    String projectCode = TestDataGenerator.generateProjectCode(
+            data.getProject_Code()
+    );
 
+    webdriverutility.sendKeys(
+            ProjectCodeTextbox,
+            projectCode
+    );
 
-	
+    // Save Project
+    clickSaveButton();
+
+    // Capture Success Message
+    wait.until(
+            ExpectedConditions.visibilityOf(ProjectAddSuccessMessage)
+    );
+
+    String actualMessage = ProjectAddSuccessMessage.getText().trim();
+
+    String expectedMessage = "Project has been added.";
+
+    Assert.assertEquals(
+            actualMessage,
+            expectedMessage,
+            "Project Add Success message validation failed"
+    );
+
+    // Store generated values in Data Object
+    data.setProject_Name(projectName);
+    data.setProject_Code(projectCode);
+
+    // Store Runtime values in TestListener
+    TestListener.setRuntimeProjectName(projectName);
+    TestListener.setRunTimeProjectCode(projectCode);
+
+    // Print stored values
+    System.out.println("TC08 FINAL Project Name: " + projectName);
+    System.out.println("TC08 FINAL Project Code: " + projectCode);
+
+    // Extent Report
+    ReportUtil.logInfo(
+            "<b>Project added:</b> " + projectName
+            + " | <b>Project Code:</b> " + projectCode
+    );
+
+    ReportUtil.attachFullPageScreenshot(
+            driver,
+            "Project added successfully"
+    );
 }
-
 
 public void EditProject(CompanyManagementData data) {
 
-    openProjectDetails();
+	webdriverutility.click(AccountManagementbtn);
+
+    webdriverutility.click(ProjectDetailsLink);
 
     String oldName = data.getProject_Name();
     String oldCode = data.getProject_Code();
@@ -1374,9 +1597,17 @@ public void EditProject(CompanyManagementData data) {
 
     String newCode =
             TestDataGenerator.generateProjectCode(oldCode);
+    System.out.println("========== PROJECT EDIT DEBUG ==========");
 
-    // Find existing project
+    System.out.println("Old Project Name: " + oldName);
+    System.out.println("Old Project Code: " + oldCode);
+
+   
+    System.out.println("========================================");
+
     WebElement row = findProjectRow(oldName, oldCode);
+    // Find existing project
+ 
 
     Assert.assertNotNull(
             row,
@@ -1451,7 +1682,7 @@ public void EditProject(CompanyManagementData data) {
     );
 
     // Save updated Project
-    clickSaveButton();
+    updatebtn.click();
 
     // Validate success message
     By updateMessageLocator = By.xpath(
@@ -1537,7 +1768,9 @@ public void EditProject(CompanyManagementData data) {
 
 public void DeleteProject(CompanyManagementData data) {
 
-    openProjectDetails();
+	webdriverutility.click(AccountManagementbtn);
+
+    webdriverutility.click(ProjectDetailsLink);
 
     String projectName = data.getProject_Name();
     String projectCode = data.getProject_Code();
@@ -1558,15 +1791,29 @@ public void DeleteProject(CompanyManagementData data) {
 
     Assert.assertTrue(buttons.size() >= 2,
             "Edit/Delete buttons not found.");
+ // Handle Cookie Banner if displayed
+    By cookieBanner = By.cssSelector("div.cookie-banner");
 
+    List<WebElement> banners = driver.findElements(cookieBanner);
+
+    if (!banners.isEmpty() && banners.get(0).isDisplayed()) {
+        System.out.println("Cookie banner is displayed.");
+
+        // Wait until banner disappears after consent
+        wait.until(
+                ExpectedConditions.invisibilityOfElementLocated(cookieBanner)
+        );
+    }
+ // Click Delete button only once
     WebElement deleteButton = buttons.get(1);
 
-    wait.until(ExpectedConditions.elementToBeClickable(deleteButton));
-    deleteButton.click();
+    wait.until(
+            ExpectedConditions.elementToBeClickable(deleteButton)
+    ).click();
 
-    // Validate confirmation popup
+    // Wait for confirmation popup
     By confirmationLocator = By.xpath(
-            "//*[normalize-space()='Remove this project?']"
+            "//app-confirmation-dialog//*[normalize-space()='Remove this project?']"
     );
 
     wait.until(
@@ -1575,15 +1822,14 @@ public void DeleteProject(CompanyManagementData data) {
             )
     );
 
-    // Click Remove
+    // Locate Remove button
     By removeButtonLocator = By.xpath(
-            "//button[normalize-space()='Remove']"
+            "//app-confirmation-dialog//div[contains(@class,'confirm-dialog__actions')]//button[@type='button' and contains(@class,'btn-danger') and normalize-space()='Remove']"
     );
 
+    // Click Remove only once
     WebElement removeButton = wait.until(
-            ExpectedConditions.elementToBeClickable(
-                    removeButtonLocator
-            )
+            ExpectedConditions.elementToBeClickable(removeButtonLocator)
     );
 
     removeButton.click();
@@ -1649,12 +1895,11 @@ private void openProjectDetails() {
 //    );
 }
 
-private WebElement findProjectRow(
-        String projectName, String projectCode) {
+private WebElement findProjectRow(String projectName, String projectCode) {
 
     By rowLocator = By.xpath(
-        "//tr[td[1][normalize-space()='" + projectName +
-        "'] and td[2][normalize-space()='" + projectCode + "']]"
+        "//tbody/tr[td[1][@title='" + projectName +
+        "'] and td[2][@title='" + projectCode + "']]"
     );
 
     return findElementAcrossPages(rowLocator);
@@ -1662,7 +1907,17 @@ private WebElement findProjectRow(
 
 public void AddCorporateCard(CompanyManagementData data) throws Throwable {
 	
-	openCorporateCards();
+	webdriverutility.click(AccountManagementbtn);
+
+    webdriverutility.click(CorporateCardsLink);
+    List<WebElement> cookieButtons =
+            driver.findElements(
+                    By.xpath("//div[contains(@class,'cookie-banner__actions') and contains(.,'Accept all')]")
+            );
+
+    if (!cookieButtons.isEmpty() && cookieButtons.get(0).isDisplayed()) {
+        cookieButtons.get(0).click();
+    }
 	fillCorporateCard(data);
 	
 	validateCorporateCard();
@@ -1673,9 +1928,11 @@ public void AddCorporateCard(CompanyManagementData data) throws Throwable {
 
 
 
+
 public void EditCorporateCard(CompanyManagementData data) {
 
-    openCorporateCards();
+    webdriverutility.click(AccountManagementbtn);
+    webdriverutility.click(CorporateCardsLink);
 
     String cardName = data.getCardName();
     String oldHolderName = data.getCardHolderName();
@@ -1686,7 +1943,7 @@ public void EditCorporateCard(CompanyManagementData data) {
     String newHolderName =
             TestDataGenerator.generatecardHolderName(oldHolderName);
 
-    // Find exact card row
+    // Find exact corporate card row
     By cardRowLocator = By.xpath(
             "//tr[td[1][normalize-space()='" + cardName +
             "'] and td[3][normalize-space()='" + oldHolderName + "']]"
@@ -1699,7 +1956,7 @@ public void EditCorporateCard(CompanyManagementData data) {
             "Corporate Card not found: " + cardName
     );
 
-    // First button = Edit
+    // Find Edit button
     List<WebElement> buttons =
             row.findElements(By.xpath(".//button"));
 
@@ -1710,75 +1967,81 @@ public void EditCorporateCard(CompanyManagementData data) {
 
     WebElement editButton = buttons.get(0);
 
-    wait.until(
-            ExpectedConditions.elementToBeClickable(editButton)
-    );
-
+    wait.until(ExpectedConditions.elementToBeClickable(editButton));
     editButton.click();
 
- // Clear existing Card Holder Name
+    // Wait for Card Holder Name textbox
     wait.until(
-        ExpectedConditions.elementToBeClickable(CardHolderNameTxtbox)
+            ExpectedConditions.visibilityOf(CardHolderNameTxtbox)
     );
 
-    CardHolderNameTxtbox.click();
-
-    CardHolderNameTxtbox.sendKeys(Keys.CONTROL, "a");
-    CardHolderNameTxtbox.sendKeys(Keys.BACK_SPACE);
-    
-    String afterClear = CardHolderNameTxtbox.getAttribute("value");
-
-    System.out.println("After Clear: [" + afterClear + "]");
-    System.out.println("New Holder Name: [" + newHolderName + "]");
-
-    // Verify field is empty
     wait.until(
-        ExpectedConditions.attributeToBe(
-            CardHolderNameTxtbox,
-            "value",
-            ""
-        )
+            ExpectedConditions.elementToBeClickable(CardHolderNameTxtbox)
+    );
+
+    // Clear existing Card Holder Name
+    CardHolderNameTxtbox.click();
+    CardHolderNameTxtbox.clear();
+
+    // Verify whether textbox is empty
+    try {
+        wait.until(ExpectedConditions.attributeToBe(
+                CardHolderNameTxtbox, "value", ""
+        ));
+    } catch (TimeoutException e) {
+
+        // Fallback: Select all and delete
+        CardHolderNameTxtbox.click();
+
+        CardHolderNameTxtbox.sendKeys(
+                Keys.chord(Keys.CONTROL, "a")
+        );
+
+        CardHolderNameTxtbox.sendKeys(Keys.BACK_SPACE);
+
+        wait.until(ExpectedConditions.attributeToBe(
+                CardHolderNameTxtbox, "value", ""
+        ));
+    }
+
+    System.out.println(
+            "After Clear: [" +
+            CardHolderNameTxtbox.getAttribute("value") + "]"
     );
 
     // Enter new Card Holder Name
     CardHolderNameTxtbox.sendKeys(newHolderName);
-    
-    
 
-    String afterTyping = CardHolderNameTxtbox.getAttribute("value");
+    // Verify entered value
+    wait.until(ExpectedConditions.attributeToBe(
+            CardHolderNameTxtbox, "value", newHolderName
+    ));
 
-    System.out.println("After Typing: [" + afterTyping + "]");
+    String enteredHolderName =
+            CardHolderNameTxtbox.getAttribute("value");
 
-    // Verify new value
-    wait.until(
-        ExpectedConditions.attributeToBe(
-            CardHolderNameTxtbox,
-            "value",
-            newHolderName
-        )
-    );
-
-    // Verify updated value
     Assert.assertEquals(
-            CardHolderNameTxtbox.getAttribute("value"),
+            enteredHolderName,
             newHolderName,
             "Updated Card Holder Name was not entered."
     );
 
     System.out.println(
-            "New Card Holder Name entered: " + newHolderName
+            "New Card Holder Name entered: " + enteredHolderName
     );
 
-    // Save updated card
-    clickSaveButton();
+    // Click Save
+    wait.until(
+            ExpectedConditions.elementToBeClickable(corporateardupdatebtn)
+    );
+
+    corporateardupdatebtn.click();
 
     // Capture update message
     By messageLocator = By.cssSelector("app-alert-banner p");
 
     WebElement updateMessage = wait.until(
-            ExpectedConditions.visibilityOfElementLocated(
-                    messageLocator
-            )
+            ExpectedConditions.visibilityOfElementLocated(messageLocator)
     );
 
     String actualMessage = updateMessage.getText().trim();
@@ -1850,14 +2113,9 @@ public void EditCorporateCard(CompanyManagementData data) {
 
 
 
-
-
-
-
-
-
 public void DeleteCorporateCard(CompanyManagementData data) {
 
+    // Open Corporate Cards page and handle cookie banner
     openCorporateCards();
 
     String cardName = data.getCardName();
@@ -1870,68 +2128,96 @@ public void DeleteCorporateCard(CompanyManagementData data) {
 
     holderName = holderName.trim();
 
-    By cardRowLocator = By.xpath(
-        "//tr[td[1][normalize-space()='" + cardName +
-        "'] and td[3][normalize-space()='" + holderName + "']]"
-    );
+    System.out.println("Card to delete: " + cardName);
+    System.out.println("Card Holder Name: " + holderName);
 
     // Find exact card row
+    By cardRowLocator = By.xpath(
+            "//tr[td[1][normalize-space()='" + cardName +
+            "'] and td[3][normalize-space()='" + holderName + "']]"
+    );
+
     WebElement row = findElementAcrossPages(cardRowLocator);
 
     Assert.assertNotNull(
-        row,
-        "Corporate Card not found: " + cardName
+            row,
+            "Corporate Card not found: " + cardName
     );
 
-    // Click Delete button
-    List<WebElement> buttons = row.findElements(By.xpath(".//button"));
+    // Find Delete button
+    List<WebElement> buttons = row.findElements(
+            By.xpath(".//button")
+    );
 
-    Assert.assertTrue(buttons.size() >= 2, "Delete button not found.");
+    Assert.assertTrue(
+            buttons.size() >= 2,
+            "Edit/Delete buttons not found."
+    );
 
     WebElement deleteButton = buttons.get(1);
 
+    // Click Delete button only once
     wait.until(
-        ExpectedConditions.elementToBeClickable(deleteButton)
+            ExpectedConditions.elementToBeClickable(deleteButton)
     ).click();
 
-    // Confirm deletion
-    By removeButtonLocator = By.xpath(
-        "//div[contains(@class,'confirm-dialog__actions')]//button[normalize-space()='Remove']"
+    // Wait for confirmation popup
+    By confirmationLocator = By.xpath(
+            "//app-confirmation-dialog//*[normalize-space()='Remove']"
     );
 
     wait.until(
-        ExpectedConditions.elementToBeClickable(removeButtonLocator)
-    ).click();
+            ExpectedConditions.visibilityOfElementLocated(
+                    confirmationLocator
+            )
+    );
+
+    // Remove button - updated XPath
+    By removeButtonLocator = By.xpath(
+            "//app-confirmation-dialog//div[contains(@class,'confirm-dialog__actions')]//button[@type='button' and contains(@class,'btn-danger') and normalize-space()='Remove']"
+    );
+
+    WebElement removeButton = wait.until(
+            ExpectedConditions.elementToBeClickable(
+                    removeButtonLocator
+            )
+    );
+
+    // Confirm deletion
+    removeButton.click();
 
     // Validate application message
     By alertLocator = By.cssSelector("app-alert-banner p");
 
     String actualMessage = wait.until(
-        ExpectedConditions.visibilityOfElementLocated(alertLocator)
+            ExpectedConditions.visibilityOfElementLocated(
+                    alertLocator
+            )
     ).getText().trim();
 
-    System.out.println("Corporate Card Delete Message: " + actualMessage);
+    System.out.println(
+            "Corporate Card Delete Message: " + actualMessage
+    );
 
     Assert.assertEquals(
-        actualMessage,
-        "No content to return.",
-        "Corporate Card delete message validation failed."
+            actualMessage,
+            "Corporate card has been removed.",
+            "Corporate Card delete message validation failed."
     );
 
     ReportUtil.logInfo(
-        "<b>Corporate Card Delete Message:</b> " + actualMessage
+            "<b>Corporate Card Delete Message:</b> " + actualMessage
     );
 
     ReportUtil.attachFullPageScreenshot(
-        driver,
-        "Corporate Card Delete Message"
+            driver,
+            "Corporate Card Delete Message"
     );
 
     System.out.println(
-        "Corporate Card delete message validated successfully: " + cardName
+            "Corporate Card deleted successfully: " + cardName
     );
 }
-
 
 private void openCorporateCards() {
 
@@ -2174,7 +2460,7 @@ private void openBusinessUnitOverviewDetails() {
     webdriverutility.click(CompanyMasterBtn);
 
     By businessUnitOverview = By.xpath(
-        "//a[(@routerlinkactive='cam-sidebar__item--active' or @routerlinkactive='settings-menu__link--active') and contains(.,'Business units')]"
+        "//button[@class='settings-home__card' and @title='Business units']"
     );
 
     wait.until(
@@ -2213,12 +2499,17 @@ public void clickSaveButton() {
 
 
 
+
 public void AddBusinessUnit(CompanyManagementData data) {
 
-    openBusinessUnitOverviewDetails();
+    // Navigate to Business Unit Overview
+    webdriverutility.click(AccountManagementbtn);
+    webdriverutility.click(BusinessUnitOverViewLink);
 
     // Click Add New
-    webdriverutility.click(AddNewBtn);
+    wait.until(
+            ExpectedConditions.elementToBeClickable(AddNewBtn)
+    ).click();
 
     // Wait for Add form
     wait.until(
@@ -2265,39 +2556,87 @@ public void AddBusinessUnit(CompanyManagementData data) {
             contactNumber
     );
 
-    // Select Associate Branch
+    // Select Runtime Associate Branch
+    String branchName = TestListener.getRuntimeBranchName();
+
+    if (branchName == null || branchName.trim().isEmpty()) {
+        throw new RuntimeException(
+                "Runtime Branch Name is not available in TestListener!"
+        );
+    }
+
+    branchName = branchName.trim();
+
+    System.out.println(
+            "Runtime Branch for Business Unit: " + branchName
+    );
+
+    // Scroll dropdown into view
+    ((JavascriptExecutor) driver).executeScript(
+            "arguments[0].scrollIntoView({block:'center'});",
+            BusinessUnitAssociateBranchDropdown
+    );
+
     wait.until(
-            ExpectedConditions.elementToBeClickable(
+            ExpectedConditions.visibilityOf(
                     BusinessUnitAssociateBranchDropdown
             )
     );
 
-    BusinessUnitAssociateBranchDropdown.click();
+    // Open Associate Branch dropdown
+    wait.until(
+            ExpectedConditions.elementToBeClickable(
+                    BusinessUnitAssociateBranchDropdown
+            )
+    ).click();
 
-    String branchName = data.getAssociate_Branch();
+    // Search runtime branch
+    BusinessUnitAssociateBranchDropdown.sendKeys(branchName);
 
+    // Locate exact branch option using inspected HTML
     By branchOption = By.xpath(
-            "//*[normalize-space()='" + branchName + "']"
+            "//app-multi-select-combobox"
+            + "//label[contains(@class,'cam-combobox__option')]"
+            + "[.//span[normalize-space()='" + branchName + "']]"
     );
 
     WebElement branch = wait.until(
-            ExpectedConditions.elementToBeClickable(branchOption)
+            ExpectedConditions.visibilityOfElementLocated(branchOption)
     );
 
-    branch.click();
+    // Scroll option into view
+    ((JavascriptExecutor) driver).executeScript(
+            "arguments[0].scrollIntoView({block:'center'});",
+            branch
+    );
 
-    // Close dropdown
+    // Select branch option
+    wait.until(
+            ExpectedConditions.elementToBeClickable(branchOption)
+    ).click();
+
+    System.out.println(
+            "Selected Associate Branch: " + branchName
+    );
+
+    // Close dropdown by clicking Business Unit Name
     BusinessUnitNameTxtbox.click();
 
     // Save Business Unit
     clickSaveButton();
 
     // Capture success message
-    WebElement message = wait.until(
-            ExpectedConditions.visibilityOf(BusinessUnitSuccessMessage)
+    By messageLocator = By.cssSelector("app-alert-banner p");
+
+    wait.until(
+            ExpectedConditions.textToBePresentInElementLocated(
+                    messageLocator,
+                    "Business unit has been added."
+            )
     );
 
-    String actualMessage = message.getText().trim();
+    String actualMessage = driver.findElement(messageLocator)
+            .getText().trim();
 
     System.out.println(
             "Business Unit Add Message: " + actualMessage
@@ -2309,25 +2648,39 @@ public void AddBusinessUnit(CompanyManagementData data) {
 
     ReportUtil.attachFullPageScreenshot(
             driver,
-            "Add message " 
+            "Business Unit added message"
     );
 
-    Assert.assertTrue(
-            actualMessage.toLowerCase().contains("saved successfully")
-                    || actualMessage.toLowerCase().contains("added"),
-            "Business Unit add failed: " + actualMessage
+    String expectedMessage = "Business unit has been added.";
+
+    Assert.assertEquals(
+            actualMessage,
+            expectedMessage,
+            "Business Unit add message validation failed."
     );
 
     System.out.println(
             "Business Unit successfully added: " + businessUnitName
     );
+
+    // Store runtime values for Edit and Delete tests
+    TestListener.setRuntimeBusinessUnitName(businessUnitName);
+    TestListener.setRuntimeBusinessUnitCode(businessUnitCode);
+
+    System.out.println(
+            "Runtime Business Unit Name Stored: " + businessUnitName
+    );
+
+    System.out.println(
+            "Runtime Business Unit Code Stored: " + businessUnitCode
+    );
 }
-
-
 
 public void EditBusinessUnit(CompanyManagementData data) {
 
-    openBusinessUnitOverviewDetails();
+	webdriverutility.click(AccountManagementbtn);
+
+    webdriverutility.click(BusinessUnitOverViewLink);
 
     String oldName = data.getBusinessUnit_Name()[0].trim();
     String oldCode = data.getBusinessUnit_Code()[0].trim();
@@ -2479,9 +2832,12 @@ public void EditBusinessUnit(CompanyManagementData data) {
             "updated message"
     );
 
-    Assert.assertTrue(
-            actualMessage.toLowerCase().contains("updated"),
-            "Business Unit update failed: " + actualMessage
+    String expectedMessage = "Business unit has been updated.";
+
+    Assert.assertEquals(
+            actualMessage,
+            expectedMessage,
+            "Business Unit update message validation failed."
     );
 
     // Wait for form to close
@@ -2516,9 +2872,12 @@ public void EditBusinessUnit(CompanyManagementData data) {
 
 
 
+
+
 public void DeleteBusinessUnit(CompanyManagementData data) {
 
-    openBusinessUnitOverviewDetails();
+    webdriverutility.click(AccountManagementbtn);
+    webdriverutility.click(BusinessUnitOverViewLink);
 
     // Get updated runtime values from TestListener
     String businessUnitName =
@@ -2543,7 +2902,7 @@ public void DeleteBusinessUnit(CompanyManagementData data) {
     System.out.println("Business Unit to delete: " + businessUnitName);
     System.out.println("Business Unit Code to delete: " + businessUnitCode);
 
-    // Find Business Unit row
+    // Find exact Business Unit row
     By rowLocator = By.xpath(
             "//tr[td[1][normalize-space()='" + businessUnitName +
             "'] and td[2][normalize-space()='" + businessUnitCode + "']]"
@@ -2556,42 +2915,70 @@ public void DeleteBusinessUnit(CompanyManagementData data) {
             "Business Unit not found for deletion: " + businessUnitName
     );
 
-    // Second button = Delete
+    // Find Edit and Delete buttons
     List<WebElement> buttons =
             row.findElements(By.xpath(".//button"));
 
     Assert.assertTrue(
             buttons.size() >= 2,
-            "Delete button not found."
+            "Edit/Delete buttons not found."
     );
 
+    // Second button = Delete
     WebElement deleteButton = buttons.get(1);
 
     wait.until(
             ExpectedConditions.elementToBeClickable(deleteButton)
+    ).click();
+
+    // Wait for confirmation dialog
+    By confirmationDialogLocator = By.xpath(
+            "//app-confirmation-dialog//div[contains(@class,'confirm-dialog__actions')]"
     );
 
-    deleteButton.click();
+    wait.until(
+            ExpectedConditions.visibilityOfElementLocated(
+                    confirmationDialogLocator
+            )
+    );
 
-    // Confirmation popup
+    // Remove button
     By removeButtonLocator = By.xpath(
-            "//button[normalize-space()='Remove']"
+            "//app-confirmation-dialog//div[contains(@class,'confirm-dialog__actions')]//button[@type='button' and contains(@class,'btn-danger') and normalize-space()='Remove']"
     );
 
     WebElement removeButton = wait.until(
-            ExpectedConditions.elementToBeClickable(removeButtonLocator)
+            ExpectedConditions.elementToBeClickable(
+                    removeButtonLocator
+            )
     );
 
     removeButton.click();
 
-    // Capture delete success message
-    WebElement message = wait.until(
-            ExpectedConditions.visibilityOf(BusinessUnitSuccessMessage)
+    // Validate Business Unit delete success message
+    By alertLocator = By.cssSelector("app-alert-banner p");
+
+    String expectedMessage = "Business unit has been removed.";
+
+    wait.until(
+            ExpectedConditions.textToBePresentInElementLocated(
+                    alertLocator,
+                    expectedMessage
+            )
     );
 
-    String actualMessage = message.getText().trim();
+    String actualMessage = driver.findElement(alertLocator)
+            .getText().trim();
 
-    System.out.println("Business Unit Delete Message: " + actualMessage);
+    System.out.println(
+            "Business Unit Delete Message: " + actualMessage
+    );
+
+    Assert.assertEquals(
+            actualMessage,
+            expectedMessage,
+            "Business Unit delete message validation failed."
+    );
 
     ReportUtil.logInfo(
             "<b>Business Unit Removed Message:</b> " + actualMessage
@@ -2602,31 +2989,76 @@ public void DeleteBusinessUnit(CompanyManagementData data) {
             "Business Unit Deleted - " + actualMessage
     );
 
-    Assert.assertTrue(
-            actualMessage.toLowerCase().contains("removed"),
-            "Business Unit deletion failed: " + actualMessage
-    );
+    // Refresh page to get latest table data
+    driver.navigate().refresh();
 
-    // Verify Business Unit is deleted
-    By deletedLocator = By.xpath(
-            "//tr[td[1][normalize-space()='" + businessUnitName +
-            "'] and td[2][normalize-space()='" + businessUnitCode + "']]"
-    );
-
+    // Wait for page/table to load
     wait.until(
-            ExpectedConditions.invisibilityOfElementLocated(deletedLocator)
+            ExpectedConditions.visibilityOfElementLocated(rowLocator)
     );
 
-    WebElement remainingRow = findElementAcrossPages(deletedLocator);
+    // Verify deleted Business Unit is no longer present
+    List<WebElement> remainingRows =
+            driver.findElements(rowLocator);
 
-    Assert.assertNull(
-            remainingRow,
+    Assert.assertTrue(
+            remainingRows.isEmpty(),
             "Business Unit was not deleted: " + businessUnitName
     );
 
     System.out.println(
             "Business Unit successfully deleted: " + businessUnitName
     );
+}
+
+
+public void selectSearchableDropdown(WebElement input, String value) {
+
+    WebElement dropdown = input.findElement(
+        By.xpath("./ancestor::app-searchable-combobox[1]")
+    );
+
+    // Scroll input to center to avoid sticky Save/Cancel overlay
+    ((JavascriptExecutor) driver).executeScript(
+        "arguments[0].scrollIntoView({block:'center', inline:'nearest'});",
+        input
+    );
+
+    wait.until(ExpectedConditions.visibilityOf(input));
+
+    wait.until(
+        ExpectedConditions.elementToBeClickable(input)
+    ).click();
+
+    input.clear();
+    input.sendKeys(value);
+
+    // Search option only inside the current dropdown
+    By optionLocator = By.xpath(
+        ".//div[contains(@class,'cam-combobox__option') " +
+        "and normalize-space(.)='" + value + "']"
+    );
+
+    WebElement option = wait.until(d -> {
+
+        List<WebElement> options =
+            dropdown.findElements(optionLocator);
+
+        for (WebElement element : options) {
+
+            if (element.isDisplayed() && element.isEnabled()) {
+                return element;
+            }
+        }
+
+        return null;
+    });
+
+    wait.until(
+        ExpectedConditions.elementToBeClickable(option)
+    ).click();
+
+    System.out.println("Selected successfully: " + value);
 }
 
 

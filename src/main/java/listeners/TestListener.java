@@ -16,7 +16,7 @@ import com.aventstack.extentreports.markuputils.MarkupHelper;
 
 import driver.Driverfactory;
 import modeles.CompanyManagementData;
-
+import modeles.FlightBookingData;
 import reports.ExtentTestManager;
 import utilities.ExcelUtil;
 import utilities.ScreenshotUtils;
@@ -43,6 +43,9 @@ public class TestListener implements ITestListener {
 	private static String runtimeReasonCode;
 	private static String runtimeManageExportName;
 	private static String runtimeBranchName;
+	
+	private static String runtimeEmail;
+
 private static String runtimeBranchCode;
 
 	@Override
@@ -191,7 +194,12 @@ private static String runtimeBranchCode;
 	                CompanyManagementData);
 	        
 	    }
+	    if (data instanceof FlightBookingData) {
 
+	        FlightBookingData flightData = (FlightBookingData) data;
+
+	        logFlightBookingData(extentTest, flightData);
+	    }
 
 	  
 	   
@@ -204,7 +212,10 @@ private static String runtimeBranchCode;
 
 		        return "ompanyManagement";
 		    }
-
+		    if (data instanceof FlightBookingData) {
+		    	
+		        return "FlightBooking";
+		    }
 		
 
 		    return "Unknown Test";
@@ -220,7 +231,13 @@ private static String runtimeBranchCode;
 	        return formatValue(
 	        		CompanyManagementData.getTestCaseID());
 	    }
+	    if (data instanceof FlightBookingData) {
 
+	        FlightBookingData flightData =
+	                (FlightBookingData) data;
+
+	        return formatValue(flightData.getTestCaseID());
+	    }
 	  
 
 	    return "";
@@ -281,324 +298,384 @@ private static String runtimeBranchCode;
 		    data.setDivison_Name(runtimeDivisionName);
 		}
 
-else if (testCaseId.equalsIgnoreCase("TC04")) {
+	
 
-    if (data.getCostCentre_Name() == null
-            || data.getCostCentre_Name().trim().isEmpty()) {
-        throw new IllegalStateException(
-                "TC04 Cost Centre Name is missing in Excel."
-        );
-    }
+		else if (testCaseId.equalsIgnoreCase("TC04")) {
 
-    if (data.getCostCentre_code() == null
-            || data.getCostCentre_code().trim().isEmpty()) {
-        throw new IllegalStateException(
-                "TC04 Cost Centre Code is missing in Excel."
-        );
-    }
+		    String branchName = data.getBranchName();
+		    String branchCode = data.getBranchCode();
 
-    runTimeCostcentreName =
-            TestDataGenerator.generateCostCentre_Name(data.getCostCentre_Name());
+		    if (branchName == null || branchName.trim().isEmpty()) {
+		        throw new IllegalStateException(
+		            "TC04 Branch Name is missing in Excel."
+		        );
+		    }
 
-    runTimeCostcentreCode =
-            TestDataGenerator.generateCostCentre_code(data.getCostCentre_code());
+		    if (branchCode == null || branchCode.trim().isEmpty()) {
+		        throw new IllegalStateException(
+		            "TC04 Branch Code is missing in Excel."
+		        );
+		    }
 
-    data.setCostCentre_Name(runTimeCostcentreName);
-    data.setCostCentre_code(runTimeCostcentreCode);
+		    branchName = branchName.trim();
+		    branchCode = branchCode.trim();
 
-    System.out.println("Generated Cost Centre Name: " + runTimeCostcentreName);
-    System.out.println("Generated Cost Centre Code: " + runTimeCostcentreCode);
+		    data.setBranchName(branchName);
+		    data.setBranchCode(branchCode);
+
+		    // Business Unit Add uses this runtime branch
+		    setRuntimeBranchName(branchName);
+
+		    System.out.println("TC04 Branch Name: " + branchName);
+		    System.out.println("TC04 Branch Code: " + branchCode);
+		}
+
+		
+
+		else if (testCaseId.equalsIgnoreCase("TC05")) {
+
+		    if (data.getCostCentre_Name() == null
+		            || data.getCostCentre_Name().trim().isEmpty()) {
+		        throw new IllegalStateException(
+		            "TC05 Cost Centre Name is missing in Excel."
+		        );
+		    }
+
+		    if (data.getCostCentre_code() == null
+		            || data.getCostCentre_code().trim().isEmpty()) {
+		        throw new IllegalStateException(
+		            "TC05 Cost Centre Code is missing in Excel."
+		        );
+		    }
+
+		    runTimeCostcentreName =
+		        TestDataGenerator.generateCostCentre_Name(data.getCostCentre_Name());
+
+		    runTimeCostcentreCode =
+		        TestDataGenerator.generateCostCentre_code(data.getCostCentre_code());
+
+		    data.setCostCentre_Name(runTimeCostcentreName);
+		    data.setCostCentre_code(runTimeCostcentreCode);
+
+		    System.out.println("TC05 Generated Cost Centre Name: " + runTimeCostcentreName);
+		    System.out.println("TC05 Generated Cost Centre Code: " + runTimeCostcentreCode);
+		}
+
+	
+
+		else if (testCaseId.equalsIgnoreCase("TC06")
+		        || testCaseId.equalsIgnoreCase("TC07")) {
+
+		    if (runTimeCostcentreName == null
+		            || runTimeCostcentreName.trim().isEmpty()
+		            || runTimeCostcentreCode == null
+		            || runTimeCostcentreCode.trim().isEmpty()) {
+
+		        throw new IllegalStateException(
+		            "TC05 Add Cost Centre must execute first."
+		        );
+		    }
+
+		    data.setCostCentre_Name(runTimeCostcentreName);
+		    data.setCostCentre_code(runTimeCostcentreCode);
+		}
+
+
+else if (testCaseId.equalsIgnoreCase("TC08")) {
+
+    System.out.println("TC08: Project Name and Code will be generated in AddProject().");
+
 }
 
-else if (testCaseId.equalsIgnoreCase("TC05")
-        || testCaseId.equalsIgnoreCase("TC06")) {
-
-    if (runTimeCostcentreName == null
-            || runTimeCostcentreName.trim().isEmpty()) {
-
-        throw new IllegalStateException(
-                "TC04 Add Cost Centre test must execute first. Cost Centre Name is missing."
-        );
-    }
-
-    if (runTimeCostcentreCode == null
-            || runTimeCostcentreCode.trim().isEmpty()) {
-
-        throw new IllegalStateException(
-                "TC04 Add Cost Centre test must execute first. Cost Centre Code is missing."
-        );
-    }
-
-    data.setCostCentre_Name(runTimeCostcentreName);
-    data.setCostCentre_code(runTimeCostcentreCode);
-}
-
-else if (testCaseId.equalsIgnoreCase("TC07")) {
-
-    runTimeProjectName =
-            TestDataGenerator.generateProjectName(data.getProject_Name());
-
-    runTimeProjectCode =
-            TestDataGenerator.generateProjectCode(data.getProject_Code());
-
-    data.setProject_Name(runTimeProjectName);
-    data.setProject_Code(runTimeProjectCode);
-}
-
-else if (testCaseId.equalsIgnoreCase("TC08")
-        || testCaseId.equalsIgnoreCase("TC09")) {
+else if (testCaseId.equalsIgnoreCase("TC09")
+        || testCaseId.equalsIgnoreCase("TC10")) {
 
     if (runTimeProjectName == null
-            || runTimeProjectName.trim().isEmpty()) {
-
-        throw new IllegalStateException(
-                "TC07 Add Project must execute first. Project Name is missing."
-        );
-    }
-
-    if (runTimeProjectCode == null
+            || runTimeProjectName.trim().isEmpty()
+            || runTimeProjectCode == null
             || runTimeProjectCode.trim().isEmpty()) {
 
         throw new IllegalStateException(
-                "TC07 Add Project must execute first. Project Code is missing."
+                "TC08 Add Project must execute first."
         );
+        
     }
 
     data.setProject_Name(runTimeProjectName);
     data.setProject_Code(runTimeProjectCode);
+
+    System.out.println("Project Name: " + runTimeProjectName);
+    System.out.println("Project Code: " + runTimeProjectCode);
 }
 
 
-else if (testCaseId.equalsIgnoreCase("TC10")) {
+else if (testCaseId.equalsIgnoreCase("TC11")) {
 
     runtimecardName = data.getCardName();
 
     runtimecardHolderName =
             TestDataGenerator.generatecardHolderName(
-                    data.getCardHolderName()
-            );
+                    data.getCardHolderName());
 
     data.setCardName(runtimecardName);
     data.setCardHolderName(runtimecardHolderName);
 
-    System.out.println("TC10 Card Name: " + runtimecardName);
-    System.out.println("TC10 Generated Card Holder Name: "
+    System.out.println("TC11 Card Name: " + runtimecardName);
+    System.out.println("TC11 Card Holder Name: "
             + runtimecardHolderName);
 }
 
-else if (testCaseId.equalsIgnoreCase("TC11")
-        || testCaseId.equalsIgnoreCase("TC12")) {
+else if (testCaseId.equalsIgnoreCase("TC12")
+        || testCaseId.equalsIgnoreCase("TC13")) {
 
     if (runtimecardName == null
-            || runtimecardName.trim().isEmpty()) {
-
-        throw new IllegalStateException(
-                "TC10 Add Corporate Card must execute first. Card Name is missing."
-        );
-    }
-
-    if (runtimecardHolderName == null
+            || runtimecardName.trim().isEmpty()
+            || runtimecardHolderName == null
             || runtimecardHolderName.trim().isEmpty()) {
 
         throw new IllegalStateException(
-                "TC10 Add Corporate Card must execute first. Card Holder Name is missing."
-        );
+                "TC11 Add Corporate Card must execute first.");
     }
 
     data.setCardName(runtimecardName);
     data.setCardHolderName(runtimecardHolderName);
-
-    System.out.println(testCaseId + " Card Name: " + runtimecardName);
-    System.out.println(testCaseId + " Card Holder Name: "
-            + runtimecardHolderName);
 }
+	
+
+//==================== TC14 - BUSINESS UNIT ADD ====================
+
+else if (testCaseId.equalsIgnoreCase("TC14")) {
+
+ String businessUnitName = data.getBusinessUnit_Name()[0].trim();
+ String businessUnitCode = data.getBusinessUnit_Code()[0].trim();
+
+ if (businessUnitName.isEmpty() || businessUnitCode.isEmpty()) {
+     throw new IllegalStateException(
+         "TC14 Business Unit Name or Code is missing in Excel."
+     );
+ }
+
+ setRuntimeBusinessUnitName(businessUnitName);
+ setRuntimeBusinessUnitCode(businessUnitCode);
+
+ System.out.println("TC14 Business Unit Name: " + businessUnitName);
+ System.out.println("TC14 Business Unit Code: " + businessUnitCode);
+}
+
+
+//==================== TC15 - BUSINESS UNIT EDIT ====================
+
+else if (testCaseId.equalsIgnoreCase("TC15")) {
+
+ String businessUnitName = getRuntimeBusinessUnitName();
+ String businessUnitCode = getRuntimeBusinessUnitCode();
+
+ if (businessUnitName == null || businessUnitName.trim().isEmpty()
+         || businessUnitCode == null || businessUnitCode.trim().isEmpty()) {
+
+     throw new IllegalStateException(
+         "TC14 Add Business Unit must execute before TC15 Edit."
+     );
+ }
+
+ data.setBusinessUnit_Name(businessUnitName);
+ data.setBusinessUnit_Code(businessUnitCode);
+
+ System.out.println("TC15 Business Unit to Edit: " + businessUnitName);
+ System.out.println("TC15 Business Unit Code: " + businessUnitCode);
+}
+
+
+//==================== TC16 - BUSINESS UNIT DELETE ====================
+
 else if (testCaseId.equalsIgnoreCase("TC16")) {
 
-    runtimeDepartmentName =
-            TestDataGenerator.generateDepartmentName(
-                    data.getDepartmentName()
-            );
+ String businessUnitName = getRuntimeBusinessUnitName();
+ String businessUnitCode = getRuntimeBusinessUnitCode();
 
-    data.setDepartmentName(runtimeDepartmentName);
+ if (businessUnitName == null || businessUnitName.trim().isEmpty()
+         || businessUnitCode == null || businessUnitCode.trim().isEmpty()) {
 
-    System.out.println(
-            "TC16 Generated Department Name: " + runtimeDepartmentName
-    );
+     throw new IllegalStateException(
+         "TC15 Edit Business Unit must execute before TC16 Delete."
+     );
+ }
+
+ data.setBusinessUnit_Name(businessUnitName);
+ data.setBusinessUnit_Code(businessUnitCode);
+
+ System.out.println("TC16 Business Unit to Delete: " + businessUnitName);
+ System.out.println("TC16 Business Unit Code: " + businessUnitCode);
+}
+//==================== TC17 - DEPARTMENT ADD ====================
+
+else if (testCaseId.equalsIgnoreCase("TC17")) {
+
+ runtimeDepartmentName =
+     TestDataGenerator.generateDepartmentName(data.getDepartmentName());
+
+ data.setDepartmentName(runtimeDepartmentName);
+
+ System.out.println("TC17 Generated Department Name: " + runtimeDepartmentName);
 }
 
-else if (testCaseId.equalsIgnoreCase("TC17")
-        || testCaseId.equalsIgnoreCase("TC18")) {
+//==================== TC18 & TC19 - DEPARTMENT EDIT/DELETE ====================
 
-    if (runtimeDepartmentName == null
-            || runtimeDepartmentName.trim().isEmpty()) {
+else if (testCaseId.equalsIgnoreCase("TC18")
+     || testCaseId.equalsIgnoreCase("TC19")) {
 
-        throw new IllegalStateException(
-                "TC16 Add Department must execute first."
-        );
-    }
+ if (runtimeDepartmentName == null
+         || runtimeDepartmentName.trim().isEmpty()) {
 
-    data.setDepartmentName(runtimeDepartmentName);
+     throw new IllegalStateException(
+         "TC17 Add Department must execute first."
+     );
+ }
 
-    System.out.println(
-            testCaseId + " Department Name: " + runtimeDepartmentName
-    );
+ data.setDepartmentName(runtimeDepartmentName);
+
+ System.out.println(testCaseId + " Department Name: " + runtimeDepartmentName);
 }
 
-
-else if (testCaseId.equalsIgnoreCase("TC19")) {
-
-    runtimeDesignationName =
-            TestDataGenerator.generateDesignationName(
-                    data.getDesignation()
-            );
-
-    data.setDesignation(runtimeDesignationName);
-
-    System.out.println(
-            "TC19 Generated Designation: " + runtimeDesignationName
-    );
-}
+//==================== TC20 - DESIGNATION ADD ====================
 
 else if (testCaseId.equalsIgnoreCase("TC20")) {
 
-    if (runtimeDesignationName == null
-            || runtimeDesignationName.trim().isEmpty()) {
+ runtimeDesignationName =
+     TestDataGenerator.generateDesignationName(data.getDesignation());
 
-        throw new IllegalStateException(
-                "TC19 Add Designation test must execute first."
-        );
-    }
+ data.setDesignation(runtimeDesignationName);
 
-    // Existing designation only
-    data.setDesignation(runtimeDesignationName);
-
-    System.out.println(
-            "TC20 Existing Designation: " + runtimeDesignationName
-    );
+ System.out.println("TC20 Generated Designation: " + runtimeDesignationName);
 }
+
+//==================== TC21 - DESIGNATION UPDATE ====================
 
 else if (testCaseId.equalsIgnoreCase("TC21")) {
 
-    if (runtimeDesignationName == null
-            || runtimeDesignationName.trim().isEmpty()) {
+ if (runtimeDesignationName == null
+         || runtimeDesignationName.trim().isEmpty()) {
 
-        throw new IllegalStateException(
-                "Designation Name is not available for TC21 Delete."
-        );
-    }
+     throw new IllegalStateException(
+         "TC20 Add Designation must execute first."
+     );
+ }
 
-    data.setDesignation(runtimeDesignationName);
+ data.setDesignation(runtimeDesignationName);
 
-    System.out.println(
-            "TC21 Designation for Delete: " + runtimeDesignationName
-    );
+ System.out.println("TC21 Designation for Update: " + runtimeDesignationName);
 }
+
+//==================== TC22 - DESIGNATION DELETE ====================
 
 else if (testCaseId.equalsIgnoreCase("TC22")) {
 
-    runtimeTravelCategoryName =
-            TestDataGenerator.generateTravelCategoryName(
-                    data.getTravelCategory()
-            );
+ if (runtimeDesignationName == null
+         || runtimeDesignationName.trim().isEmpty()) {
 
-    runtimeTravelCategoryCode =
-            TestDataGenerator.generateTravelCategoryCode(
-                    data.getTravelCategoryCode()
-            );
+     throw new IllegalStateException(
+         "TC20 Add Designation must execute first."
+     );
+ }
 
-    data.setTravelCategory(runtimeTravelCategoryName);
-    data.setTravelCategoryCode(runtimeTravelCategoryCode);
+ data.setDesignation(runtimeDesignationName);
 
-    System.out.println("TC22 Travel Category: " + runtimeTravelCategoryName);
-    System.out.println("TC22 Travel Category Code: " + runtimeTravelCategoryCode);
+ System.out.println("TC22 Designation for Delete: " + runtimeDesignationName);
 }
-
-else if (testCaseId.equalsIgnoreCase("TC23")) {
-
-    if (runtimeTravelCategoryName == null
-            || runtimeTravelCategoryName.trim().isEmpty()
-            || runtimeTravelCategoryCode == null
-            || runtimeTravelCategoryCode.trim().isEmpty()) {
-
-        throw new IllegalStateException(
-                "TC22 Add Travel Category test must execute before TC23 Update test."
-        );
-    }
-
-    data.setTravelCategory(runtimeTravelCategoryName);
-    data.setTravelCategoryCode(runtimeTravelCategoryCode);
-
-    System.out.println("TC23 Existing Travel Category: " + runtimeTravelCategoryName);
-}
+//==================== TC24 - TRAVEL CATEGORY UPDATE ====================
 
 else if (testCaseId.equalsIgnoreCase("TC24")) {
 
-    if (runtimeTravelCategoryName == null
-            || runtimeTravelCategoryName.trim().isEmpty()
-            || runtimeTravelCategoryCode == null
-            || runtimeTravelCategoryCode.trim().isEmpty()) {
+ if (data.getTravelCategory() == null
+         || data.getTravelCategory().trim().isEmpty()
+         || data.getTravelCategoryCode() == null
+         || data.getTravelCategoryCode().trim().isEmpty()) {
 
-        throw new IllegalStateException(
-                "Travel Category details are not available for TC24 Delete."
-        );
-    }
+     throw new IllegalStateException(
+         "TC24 Travel Category Name or Code is missing in Excel."
+     );
+ }
 
-    data.setTravelCategory(runtimeTravelCategoryName);
-    data.setTravelCategoryCode(runtimeTravelCategoryCode);
+ runtimeTravelCategoryName = data.getTravelCategory();
+ runtimeTravelCategoryCode = data.getTravelCategoryCode();
 
-    System.out.println("TC24 Travel Category for Delete: " + runtimeTravelCategoryName);
+ data.setTravelCategory(runtimeTravelCategoryName);
+ data.setTravelCategoryCode(runtimeTravelCategoryCode);
+
+ System.out.println("TC24 Travel Category: " + runtimeTravelCategoryName);
+ System.out.println("TC24 Travel Category Code: " + runtimeTravelCategoryCode);
 }
+
+//==================== TC25 - TRAVEL CATEGORY DELETE ====================
 
 else if (testCaseId.equalsIgnoreCase("TC25")) {
 
-    runtimeReasonName =
-            TestDataGenerator.generateReasonName(data.getReasonName());
+ if (runtimeTravelCategoryName == null
+         || runtimeTravelCategoryName.trim().isEmpty()
+         || runtimeTravelCategoryCode == null
+         || runtimeTravelCategoryCode.trim().isEmpty()) {
 
-    runtimeReasonCode =
-            TestDataGenerator.generateReasonCode(data.getReasonCode());
+     throw new IllegalStateException(
+         "TC24 Travel Category Update must execute first."
+     );
+ }
 
-    data.setReasonName(runtimeReasonName);
-    data.setReasonCode(runtimeReasonCode);
+ data.setTravelCategory(runtimeTravelCategoryName);
+ data.setTravelCategoryCode(runtimeTravelCategoryCode);
 
-    System.out.println("TC25 Reason Name: " + runtimeReasonName);
-    System.out.println("TC25 Reason Code: " + runtimeReasonCode);
+ System.out.println("TC25 Travel Category for Delete: " + runtimeTravelCategoryName);
 }
+//==================== TC26 - PREDEFINED REASON ADD ====================
 
 else if (testCaseId.equalsIgnoreCase("TC26")) {
 
-    if (runtimeReasonName == null
-            || runtimeReasonName.trim().isEmpty()
-            || runtimeReasonCode == null
-            || runtimeReasonCode.trim().isEmpty()) {
+ runtimeReasonName =
+     TestDataGenerator.generateReasonName(data.getReasonName());
 
-        throw new IllegalStateException(
-                "TC25 Add PreDefined Reason test must execute before TC26 Update test."
-        );
-    }
+ runtimeReasonCode =
+     TestDataGenerator.generateReasonCode(data.getReasonCode());
 
-    data.setReasonName(runtimeReasonName);
-    data.setReasonCode(runtimeReasonCode);
+ data.setReasonName(runtimeReasonName);
+ data.setReasonCode(runtimeReasonCode);
 
-    System.out.println("TC26 Existing Reason Name: " + runtimeReasonName);
-    System.out.println("TC26 Existing Reason Code: " + runtimeReasonCode);
+ System.out.println("TC26 Reason Name: " + runtimeReasonName);
+ System.out.println("TC26 Reason Code: " + runtimeReasonCode);
 }
+
+//==================== TC27 - PREDEFINED REASON UPDATE ====================
 
 else if (testCaseId.equalsIgnoreCase("TC27")) {
 
-    if (runtimeReasonName == null
-            || runtimeReasonName.trim().isEmpty()
-            || runtimeReasonCode == null
-            || runtimeReasonCode.trim().isEmpty()) {
+ if (runtimeReasonName == null || runtimeReasonName.trim().isEmpty()
+         || runtimeReasonCode == null || runtimeReasonCode.trim().isEmpty()) {
 
-        throw new IllegalStateException(
-                "PreDefined Reason details are not available for TC27 Delete."
-        );
-    }
+     throw new IllegalStateException(
+         "TC26 Add PreDefined Reason must execute first."
+     );
+ }
 
-    data.setReasonName(runtimeReasonName);
-    data.setReasonCode(runtimeReasonCode);
+ data.setReasonName(runtimeReasonName);
+ data.setReasonCode(runtimeReasonCode);
 
-    System.out.println("TC27 Reason for Delete: " + runtimeReasonName);
+ System.out.println("TC27 Existing Reason Name: " + runtimeReasonName);
+ System.out.println("TC27 Existing Reason Code: " + runtimeReasonCode);
+}
+
+
+else if (testCaseId.equalsIgnoreCase("TC28")) {
+
+ if (runtimeReasonName == null || runtimeReasonName.trim().isEmpty()
+         || runtimeReasonCode == null || runtimeReasonCode.trim().isEmpty()) {
+
+     throw new IllegalStateException(
+         "TC26 Add PreDefined Reason must execute first."
+     );
+ }
+
+ data.setReasonName(runtimeReasonName);
+ data.setReasonCode(runtimeReasonCode);
+
+ System.out.println("TC28 Reason for Delete: " + runtimeReasonName);
 }
 else if (testCaseId.equalsIgnoreCase("TC31")) {
 
@@ -669,6 +746,81 @@ else if (testCaseId.equalsIgnoreCase("TC31")) {
 
 		logFieldIfNotBlank(test, "DepartmentHead", data.getDepartmentHead());
 	}
+
+	private void logFlightBookingData(
+	        ExtentTest test,
+	        FlightBookingData data) {
+
+	    String testCaseId = formatValue(data.getTestCaseID()).trim();
+
+	    // TC01 - One Way Flight
+	    if (testCaseId.equalsIgnoreCase("TC01")) {
+
+	        test.info("<b>Test Case ID :</b> " + testCaseId);
+	        test.info("<b>Test Case Description :</b> One Way Flight Booking");
+
+	    }
+
+	    // TC02 - Round Trip Flight
+	    else if (testCaseId.equalsIgnoreCase("TC02")) {
+
+	        test.info("<b>Test Case ID :</b> " + testCaseId);
+	        test.info("<b>Test Case Description :</b> Round Trip Flight Booking");
+
+	    }
+
+	    // TC03 - Multi City Flight
+	    else if (testCaseId.equalsIgnoreCase("TC03")) {
+
+	        test.info("<b>Test Case ID :</b> " + testCaseId);
+	        test.info("<b>Test Case Description :</b> Multi City Flight Booking");
+
+	    }
+
+	    // Log Excel data
+	    logFieldIfNotBlank(test, "Trip Type", data.getTripType());
+
+	    logFieldIfNotBlank(test, "Travel Class", data.getTravelClass());
+
+	    logFieldIfNotBlank(test, "Direct Flight", data.getDirectFlight());
+
+	    logFieldIfNotBlank(test, "From City", data.getFromCity());
+
+	    logFieldIfNotBlank(test, "To City", data.getToCity());
+
+	    logFieldIfNotBlank(test, "Departure Date", data.getDepartureDate());
+
+	    logFieldIfNotBlank(test, "Return Date", data.getReturnDate());
+
+	    logFieldIfNotBlank(test, "Book As", data.getBookAs());
+
+	    logFieldIfNotBlank(test, "Trip Category", data.getTripCategory());
+
+	    logFieldIfNotBlank(test, "Employee", data.getEmployee());
+
+	    logFieldIfNotBlank(test, "Adults", data.getAdults());
+
+	    logFieldIfNotBlank(test, "Children", data.getChildren());
+
+	    logFieldIfNotBlank(test, "Infants", data.getInfants());
+
+	    logFieldIfNotBlank(test, "Policy", data.getPolicy());
+
+	    logFieldIfNotBlank(test, "Flight 2 From", data.getFlight2From());
+
+	    logFieldIfNotBlank(test, "Flight 2 To", data.getFlight2To());
+
+	    logFieldIfNotBlank(test, "Flight 2 Departure Date",
+	            data.getFlight2DepartureDate());
+
+	    logFieldIfNotBlank(test, "Flight 3 From", data.getFlight3From());
+
+	    logFieldIfNotBlank(test, "Flight 3 To", data.getFlight3To());
+
+	    logFieldIfNotBlank(test, "Flight 3 Departure Date",
+	            data.getFlight3DepartureDate());
+	}
+	
 	
 	private void logFieldIfNotBlank(
 	        ExtentTest test,
@@ -890,6 +1042,15 @@ else if (testCaseId.equalsIgnoreCase("TC31")) {
 		        return formatValue(
 		        		CompanyManagementData.getTestCaseDescripton());
 		    }
+		    
+		    if (data instanceof FlightBookingData) {
+
+		        FlightBookingData flightData =
+		                (FlightBookingData) data;
+
+		        return formatValue(flightData.getTripType())
+		                + " Flight Booking";
+		    }
 	   return "";
 		}
 	  
@@ -1038,7 +1199,37 @@ else if (testCaseId.equalsIgnoreCase("TC31")) {
 	    public static void setRuntimeDesignationName(String name) {
 	        runtimeDesignationName = name;
 	    }
+	    public static String getRuntimeDesignationName() {
+	        return runtimeDesignationName;
+	    }
 	    public static void setRuntimeTravelCategoryCode(String code) {
 	        runtimeTravelCategoryCode = code;
 	    }
+	    public static String getRuntimeBranchName() {
+	        return runtimeBranchName;
+	    }
+	    public static void setRuntimeBranchName(String branchname) {
+	    	runtimeBranchName = branchname;
+	    }
+	    public static void setRuntimeProjectName(String name) {
+	        runTimeProjectName = name;
+	    }
+
+	    public static String getRunTimeProjectCode() {
+	        return runTimeProjectCode;
+	    }
+	    
+	    public static void setRuntimeEmail(String email) {
+	        runtimeEmail = email;
+	    }
+
+	    public static String getRuntimeEmail() {
+	        return runtimeEmail;
+	    }
+	    public static String getRuntimeProjectName() {
+	        return runTimeProjectName;
+	    }
+	   
+	   
+	    
 }

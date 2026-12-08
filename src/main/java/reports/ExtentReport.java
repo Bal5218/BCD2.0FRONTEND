@@ -22,7 +22,7 @@ public final class ExtentReport {
                 System.getProperty("user.dir")
                         + "/Reports/"
                         + reportName;
-
+        System.out.println("NEW REPORT PATH: " + path);
         ExtentSparkReporter spark =
                 new ExtentSparkReporter(path);
 

@@ -8,12 +8,10 @@ public final class ExtentManager {
 
     private ExtentManager() {}
 
-    public static ExtentReports getExtentReport() {
+    public static synchronized ExtentReports getExtentReport() {
 
         if (extent == null) {
-
             extent = ExtentReport.createReport();
-
         }
 
         return extent;
